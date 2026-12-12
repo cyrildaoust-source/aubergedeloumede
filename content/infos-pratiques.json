@@ -16,5 +16,8 @@
     "telephone": "04 94 44 11 11",
     "email": "contact@aubergedeloumede.com"
   },
-  "sources": "Règles affichées sur Booking.com (consulté le 18/11/2026) et page Contact de l'ancien site."
+  "sources": "Règles affichées sur Booking.com (consulté le 18/11/2026) et page Contact de l'ancien site.",
+  "delai_reponse": null,
+  "acompte": null,
+  "annulation_directe": null
 }

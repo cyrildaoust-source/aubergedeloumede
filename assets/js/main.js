@@ -466,7 +466,7 @@
 
 /* Barre mobile : masquée tant que le formulaire principal est visible */
 (function () {
-  var bar = document.querySelector(".mbar"), form = document.querySelector(".hero .bookbar");
+  var bar = document.querySelector(".mbar"), form = document.querySelector(".hero .hero__in");
   if (!bar || !form || !("IntersectionObserver" in window)) return;
   new IntersectionObserver(function (e) { document.body.classList.toggle("mbar-off", e[0].isIntersecting || e[0].boundingClientRect.top > 0); }).observe(form);
 })();
@@ -476,5 +476,18 @@ document.querySelectorAll("[data-load-map]").forEach(function (b) {
   b.addEventListener("click", function () {
     var m = b.closest(".map"), f = m.querySelector("iframe");
     f.src = f.dataset.src; f.hidden = false; m.querySelector(".map__fallback").hidden = true; f.focus();
+  });
+});
+
+
+/* Accueil mobile : le bouton « Demander un séjour » déplie la recherche à sa place */
+document.querySelectorAll("[data-open-search]").forEach(function (b) {
+  b.addEventListener("click", function (e) {
+    var hero = b.closest(".hero"); if (!hero) return;
+    e.preventDefault();
+    hero.classList.add("is-search"); b.setAttribute("aria-expanded", "true");
+    var first = hero.querySelector(".bookbar button, .bookbar select");
+    if (first) first.focus({ preventScroll: true });
+    hero.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 });

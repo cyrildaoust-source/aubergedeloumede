@@ -479,17 +479,84 @@ document.querySelectorAll("[data-load-map]").forEach(function (b) {
   });
 });
 
-/* Animation d'arrivée : un clic, une touche ou un défilement la passe, puis on la retire */
+/* Animation d'arrivée : la feuille tombe en se balançant, se retourne (dessous argenté),
+   se pose dans la lumière, puis on la traverse. Un clic, une touche ou un défilement la passe. */
 (function () {
   var el = document.querySelector("[data-intro]");
   if (!el) return;
-  if (!document.documentElement.classList.contains("has-intro")) { el.remove(); return; }
-  var skip = function () { el.classList.add("is-skip"); };
+  var root = document.documentElement;
+  if (!root.classList.contains("has-intro") || !window.requestAnimationFrame) { el.remove(); root.classList.remove("has-intro"); return; }
+  var leaf = el.querySelector("[data-leaf]"), blade = el.querySelector("[data-blade]"), hole = el.querySelector("[data-hole]"),
+      shadow = el.querySelector("[data-shadow]"), motes = el.querySelectorAll("[data-motes] circle"), svg = el.querySelector("svg");
+  var PI = Math.PI, done = false, t0 = null, under = false;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var span = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var smooth = function (v) { return v * v * (3 - 2 * v); };
+  var inOut = function (v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+    var tf = function (x, y, r, sx, sy) { return "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") rotate(" + r.toFixed(2) + ") scale(" + sx.toFixed(4) + " " + sy.toFixed(4) + ")"; };
+
+  // Chronologie (secondes) : chute 0,1-2 · pose 2-2,15 · traversée 2,15-3,25
+  var FALL0 = .1, FALL1 = 2.0, DIVE0 = 2.15, DIVE1 = 3.25, END = 3.3;
+  // Taille de la feuille posée : environ 170 à 280 px de long selon l'écran (repère SVG en « slice » de 1000 unités)
+  var W = innerWidth, H = innerHeight, REST_R = -28;
+  var REST_S = Math.min(280, Math.max(170, .3 * Math.min(W, H))) / (110 * Math.max(W, H) / 1000);
+
+  function frame(now) {
+    if (done) return;
+    if (t0 === null) t0 = now;
+    var t = (now - t0) / 1000;
+
+    // Lumière : le voile s'éclaircit doucement, les grains de poussière dérivent
+    for (var i = 0; i < motes.length; i++) {
+      var ph = i * 1.7;
+      motes[i].setAttribute("transform", "translate(" + (Math.sin(t * .9 + ph) * 10).toFixed(1) + " " + (-t * (8 + i * 2)).toFixed(1) + ")");
+    }
+
+    var x, y, r, sx, s, shOp, shOff;
+    if (t < DIVE0) {
+      // Chute : descente qui ralentit à l'approche du sol, balancement amorti,
+      // la feuille s'incline dans le sens du mouvement et fait un tour sur elle-même.
+      var u = span(t, FALL0, FALL1), d = 1 - u;
+      var e = 1 - Math.pow(d, 1.45);
+      var w = u * 2.15 * PI + .5;
+      x = 150 * Math.sin(w) * Math.pow(d, 1.3) - 20 * d;
+      y = -720 + 720 * e;
+      r = REST_R + 42 * Math.cos(w) * Math.pow(d, 1.1);
+      sx = Math.cos(2 * PI * inOut(span(u, .08, .82)));
+      s = REST_S * (1.18 - .18 * smooth(u));
+      // Ombre portée : loin et diffuse en l'air, proche et nette une fois posée
+      shOff = 70 * Math.pow(d, 1.5) + 7;
+      shOp = .05 + .15 * smooth(u);
+      // Pose : un léger souffle
+      var rest = span(t, FALL1, DIVE0);
+      r += 1.2 * Math.sin(rest * PI);
+    } else {
+      // Traversée : la caméra avance, accélère, la feuille s'ouvre sur le site
+      var v = span(t, DIVE0, DIVE1);
+      x = 0; y = 0; sx = 1;
+      s = REST_S * Math.pow(70, Math.pow(v, 1.8));
+      r = REST_R + 10 * smooth(v);
+      shOff = 7; shOp = .2 * (1 - smooth(span(v, 0, .25)));
+      blade.style.opacity = 1 - smooth(span(v, .06, .42));
+      leaf.style.opacity = 1 - smooth(span(v, .55, .95));
+      hole.setAttribute("transform", tf(x, y, r, s, s));
+      el.style.opacity = 1 - smooth(span(t, DIVE1 - .2, END));
+    }
+    if ((sx < 0) !== under) { under = sx < 0; blade.setAttribute("fill", under ? "url(#intro-under)" : "url(#intro-top)"); }
+    var flat = Math.max(Math.abs(sx), .04) * (sx < 0 ? -1 : 1);
+    leaf.setAttribute("transform", tf(x, y, r, flat * s, s));
+    shadow.setAttribute("transform", tf(x + shOff * .45, y + shOff, r, flat * s, s));
+    shadow.setAttribute("opacity", shOp.toFixed(3));
+
+    if (t >= END) return finish();
+    requestAnimationFrame(frame);
+  }
+  function finish() { if (done) return; done = true; el.remove(); root.classList.remove("has-intro"); }
+  function skip() { if (done) return; el.classList.add("is-skip"); setTimeout(finish, 360); }
+  el.classList.add("is-running");
+  requestAnimationFrame(frame);
   el.addEventListener("click", skip);
   window.addEventListener("keydown", skip, { once: true });
   window.addEventListener("wheel", skip, { once: true, passive: true });
   window.addEventListener("touchmove", skip, { once: true, passive: true });
-  el.addEventListener("animationend", function (e) {
-    if (e.target === el && e.animationName === "intro-out") { el.remove(); document.documentElement.classList.remove("has-intro"); }
-  });
 })();

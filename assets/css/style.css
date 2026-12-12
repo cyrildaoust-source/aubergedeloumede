@@ -569,7 +569,7 @@ img { height: auto; }
 
 /* ---- Logotype typographique (pas de logo fichier) ---- */
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); margin-right: auto; line-height: 1; }
-.logo__sprig { width: 30px; height: 40px; color: var(--olive); flex: none; }
+.logo__sprig { width: 22px; height: 44px; color: var(--olive); flex: none; }
 .logo__txt { display: flex; flex-direction: column; align-items: flex-start; }
 .logo__pre { font-family: var(--sans); font-size: .58rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--olive); }
 .logo__name { font-family: var(--serif); font-weight: 600; font-size: 1.85rem; letter-spacing: -.005em; margin: 1px 0 2px; white-space: nowrap; }
@@ -578,7 +578,7 @@ img { height: auto; }
 .footer .logo { color: var(--white); }
 .footer .logo__pre, .footer .logo__sprig { color: #b9c29c; }
 .footer .logo__place { color: #e0a68f; }
-@media (max-width: 520px) { .logo__name { font-size: 1.5rem; } .logo__sprig { width: 24px; height: 32px; } .logo__pre { font-size: .52rem; } .logo__place { font-size: .62rem; } }
+@media (max-width: 520px) { .logo__name { font-size: 1.5rem; } .logo__sprig { width: 18px; height: 36px; } .logo__pre { font-size: .52rem; } .logo__place { font-size: .62rem; } }
 .bookcard__booking { font-size: .84rem; color: var(--muted); text-align: center; margin: 14px 0 0; } .bookcard__booking a { color: var(--ink); }
 
 .lightbox[open] { display: flex; flex-direction: column; }
@@ -902,30 +902,38 @@ p, li, blockquote { text-wrap: pretty; }
 }
 
 /* ==========================================================================
-   Animation d'arrivée : la branche du logo se dessine, le nom apparaît,
-   puis le voile s'efface. 2 s au total, une fois par session, un clic la passe.
+   Animation d'arrivée : le logo apparaît, puis la caméra traverse une feuille
+   d'olivier pour entrer sur le site. 2,1 s, une fois par session, un clic la passe.
    ========================================================================== */
 .intro { display: none; }
 .has-intro .intro {
-  display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; cursor: pointer;
-  background: var(--cream) var(--paper);
-  animation: intro-out .5s ease-in-out 1.5s forwards;
+  display: block; position: fixed; inset: 0; z-index: 1000; cursor: pointer;
+  animation: intro-out .25s ease-out 1.85s forwards;
 }
-.intro__logo { display: flex; align-items: center; gap: 18px; color: var(--ink); transform: scale(1.6); }
-.intro__sprig { width: 42px; height: 56px; color: var(--olive); flex: none; overflow: visible; }
-.intro__sprig path { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; animation: intro-draw .7s ease-out forwards; }
-.intro__sprig path:nth-child(2) { animation-delay: .15s; }
-.intro__sprig path:nth-child(3) { animation-delay: .25s; }
-.intro__sprig path:nth-child(4) { animation-delay: .35s; }
-.intro__sprig path:nth-child(5) { animation-delay: .45s; }
-.intro__sprig circle { opacity: 0; animation: intro-fade .3s ease-out .75s forwards; }
-.intro .logo__txt { opacity: 0; transform: translateY(6px); animation: intro-rise .6s ease-out .35s forwards; }
-.intro .logo__pre, .intro .logo__place { animation: intro-track .9s ease-out .35s both; }
-.intro.is-skip { animation: intro-out .25s ease-in forwards; }
-@keyframes intro-draw { to { stroke-dashoffset: 0; fill-opacity: .18; } }
-@keyframes intro-fade { to { opacity: 1; } }
-@keyframes intro-rise { to { opacity: 1; transform: none; } }
-@keyframes intro-track { from { letter-spacing: .55em; } }
+.intro__leaf { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro__zoom { transform-box: view-box; transform-origin: 0 0; transform: rotate(-32deg) scale(.01); animation: intro-dive 1.15s .85s both; }
+.intro__veil { fill: var(--cream); }
+.intro__fill { fill: var(--olive); animation: intro-clear .4s ease-in 1.1s forwards; }
+.intro__line { fill: none; stroke: #e9dfc4; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: .9; }
+.intro__logo {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 16px;
+  color: var(--ink); animation: intro-logo-out .3s ease-in .8s forwards;
+}
+.intro__logo > * { opacity: 0; animation: intro-rise .55s cubic-bezier(.2, .7, .2, 1) forwards; }
+.intro__logo .logo__txt { animation-delay: .12s; }
+.intro__mark { width: 44px; height: 88px; color: var(--olive); }
+.intro .logo__name { font-size: 2.8rem; }
+.intro .logo__pre { font-size: .78rem; }
+.intro .logo__place { font-size: .95rem; }
+.intro.is-skip { animation: intro-out .25s ease-out forwards; }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes intro-logo-out { to { opacity: 0; transform: scale(1.12); } }
+@keyframes intro-dive {
+  0% { transform: rotate(-32deg) scale(.01); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  25% { transform: rotate(-30deg) scale(1.6); animation-timing-function: cubic-bezier(.7, 0, .9, .5); }
+  100% { transform: rotate(-18deg) scale(90); }
+}
+@keyframes intro-clear { to { fill-opacity: 0; } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
-@media (max-width: 520px) { .intro__logo { transform: scale(1.25); } }
+@media (max-width: 520px) { .intro__logo { transform: scale(.8); } .intro__logo { animation-name: intro-logo-out-m; } @keyframes intro-logo-out-m { from { transform: scale(.8); } to { opacity: 0; transform: scale(.9); } } }
 @media (prefers-reduced-motion: reduce) { .has-intro .intro { display: none; } }

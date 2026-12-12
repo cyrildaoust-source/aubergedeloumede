@@ -10,7 +10,7 @@ T = {k: v for k, v in DICT.items() if not k.startswith("_")}
 PAGES = sorted(str(p.relative_to(ROOT)) for p in list(ROOT.glob("*.html")) + list(ROOT.glob("chambres/*.html")))
 PAGESET = set(PAGES)
 ATTRS = ("alt", "aria-label", "placeholder", "title", "data-label", "data-empty")
-META = re.compile(r'(<meta (?:name="description"|property="og:(?:title|description)") content=")([^"]*)(")')
+META = re.compile(r'(<meta (?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description|image:alt)") content=")([^"]*)(")')
 missing = {}
 
 RULES = [
@@ -121,6 +121,7 @@ def convert(page):
                  r'<a class="drawer__lang" data-switch href="\1" hreflang="fr" lang="fr">Version française</a>', src)
     src = src.replace('<html lang="fr">', '<html lang="en">').replace('content="fr_FR"', 'content="en_GB"')
     src = re.sub(r'<link rel="canonical" href="https://aubergedeloumede.com/', '<link rel="canonical" href="https://aubergedeloumede.com/en/', src)
+    src = re.sub(r'<meta property="og:url" content="https://aubergedeloumede.com/', '<meta property="og:url" content="https://aubergedeloumede.com/en/', src)
     src = META.sub(lambda m: m[1] + html.escape(tr(html.unescape(m[2]), page), quote=True) + m[3], src)
     out, i, skip = [], 0, None
     for m in re.finditer(r"<!--.*?-->|<[^>]+>", src, re.S):

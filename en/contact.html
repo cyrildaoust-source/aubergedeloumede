@@ -42,7 +42,7 @@
     <nav class="nav" aria-label="Main navigation"><a href="chambres.html">Rooms &amp; suites</a><a href="services.html">Services</a><a href="ramatuelle.html">Saint-Tropez &amp; around</a><a href="contact.html" aria-current="page">Contact</a></nav>
     <a class="lang" data-switch href="../contact.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
     <a class="header__tel" href="tel:+33494441111"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>04 94 44 11 11</span></a>
-    <a class="btn header__cta" href="contact.html">Book</a>
+    <a class="btn header__cta" href="contact.html">Request a stay</a>
     <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
 </header>
@@ -53,7 +53,7 @@
     <nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="chambres.html">Rooms &amp; suites</a><a href="services.html">Services</a><a href="services.html#petit-dejeuner">Breakfast</a><a href="ramatuelle.html">Saint-Tropez &amp; around</a><a href="contact.html">Contact</a></nav>
     <a class="drawer__lang" data-switch href="../contact.html" hreflang="fr" lang="fr">Version française</a>
     <div class="drawer__contact">
-      <a class="btn btn--block" href="contact.html">Ask about my dates</a>
+      <a class="btn btn--block" href="contact.html">Request a stay</a>
       <a class="btn btn--ghost btn--block" href="tel:+33494441111"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg> 04 94 44 11 11</a>
     </div>
   </div>
@@ -80,12 +80,22 @@
       <div class="field full"><label for="c-t">Telephone <small>(optional)</small></label><input id="c-t" type="tel" name="tel" autocomplete="tel"></div>
       <div class="field full"><label for="c-m">Message <small>(optional)</small></label><textarea id="c-m" name="message" placeholder="Expected arrival time, special occasion, beach booking…"></textarea></div>
       <div class="full"><label class="upsell" for="c-pd">
-  <input type="checkbox" id="c-pd" name="petitdej" value="1" data-bf="28">
+  <input type="checkbox" id="c-pd" name="petitdej" value="1" data-bf="0">
   <span class="upsell__img"><img src="../assets/photos/booking/etablissement/petit-dejeuner-687906421.jpg" srcset="../assets/img/booking/etablissement/petit-dejeuner-687906421-640.webp 640w, ../assets/photos/booking/etablissement/petit-dejeuner-687906421.jpg 723w" sizes="96px" width="723" height="1086" alt="" loading="lazy" decoding="async"></span>
-  <span class="upsell__txt"><b>Add breakfast</b><span>On the terrace, between the pool and the vines · €28 per person per day</span><span class="upsell__total" data-bf-total></span></span>
+  <span class="upsell__txt"><b>Add breakfast</b><span>On the terrace, between the pool and the vines</span><span class="upsell__total" data-bf-total></span></span>
   <span class="upsell__box" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>
 </label></div>
-      <div class="full"><button class="btn btn--block" type="submit">Send my request <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="full"><div class="terms">
+  <p class="terms__t">Before you send your request</p>
+  <dl>
+    <div><dt>Reply</dt><dd><span class="todo">To be completed: response time</span></dd></div>
+    <div><dt>Check-in and check-out</dt><dd>Check-in 4 pm to 8 pm, check-out 8:30 am to 11 am</dd></div>
+    <div><dt>Deposit</dt><dd><span class="todo">To be completed: deposit amount and payment method</span></dd></div>
+    <div><dt>Cancellation</dt><dd><span class="todo">To be completed: cancellation terms</span></dd></div>
+  </dl>
+  <p class="terms__n">Sending a request commits you to nothing: we confirm every stay personally.</p>
+</div></div>
+      <div class="full"><button class="btn btn--block" type="submit">Request a stay <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="note" style="margin:10px 0 0;text-align:center">Your email app opens with the request ready to send. Your details are only used to reply to you.</p></div>
     </form>
     <div class="form__ok" role="status" tabindex="-1"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg> <b>Your request is ready.</b> If your email app did not open, write to us at <a href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a> or call <a href="tel:+33494441111">04 94 44 11 11</a>.</div>

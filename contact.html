@@ -42,7 +42,7 @@
     <nav class="nav" aria-label="Navigation principale"><a href="chambres.html">Chambres & suites</a><a href="services.html">Services</a><a href="ramatuelle.html">Saint-Tropez & alentours</a><a href="contact.html" aria-current="page">Contact</a></nav>
     <a class="lang" data-switch href="en/contact.html" hreflang="en" lang="en" aria-label="English version">EN</a>
     <a class="header__tel" href="tel:+33494441111"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>04 94 44 11 11</span></a>
-    <a class="btn header__cta" href="contact.html">Réserver</a>
+    <a class="btn header__cta" href="contact.html">Demander un séjour</a>
     <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
 </header>
@@ -53,7 +53,7 @@
     <nav aria-label="Navigation mobile"><a href="index.html">Accueil</a><a href="chambres.html">Chambres & suites</a><a href="services.html">Services</a><a href="services.html#petit-dejeuner">Petit-déjeuner</a><a href="ramatuelle.html">Saint-Tropez & alentours</a><a href="contact.html">Contact</a></nav>
     <a class="drawer__lang" data-switch href="en/contact.html" hreflang="en" lang="en">English version</a>
     <div class="drawer__contact">
-      <a class="btn btn--block" href="contact.html">Demander mes dates</a>
+      <a class="btn btn--block" href="contact.html">Demander un séjour</a>
       <a class="btn btn--ghost btn--block" href="tel:+33494441111"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg> 04 94 44 11 11</a>
     </div>
   </div>
@@ -80,12 +80,22 @@
       <div class="field full"><label for="c-t">Téléphone <small>(facultatif)</small></label><input id="c-t" type="tel" name="tel" autocomplete="tel"></div>
       <div class="field full"><label for="c-m">Message <small>(facultatif)</small></label><textarea id="c-m" name="message" placeholder="Heure d'arrivée prévue, occasion particulière, réservation de plage…"></textarea></div>
       <div class="full"><label class="upsell" for="c-pd">
-  <input type="checkbox" id="c-pd" name="petitdej" value="1" data-bf="28">
+  <input type="checkbox" id="c-pd" name="petitdej" value="1" data-bf="0">
   <span class="upsell__img"><img src="assets/photos/booking/etablissement/petit-dejeuner-687906421.jpg" srcset="assets/img/booking/etablissement/petit-dejeuner-687906421-640.webp 640w, assets/photos/booking/etablissement/petit-dejeuner-687906421.jpg 723w" sizes="96px" width="723" height="1086" alt="" loading="lazy" decoding="async"></span>
-  <span class="upsell__txt"><b>Ajouter le petit-déjeuner</b><span>En terrasse, entre piscine et vignes · 28 € par personne et par jour</span><span class="upsell__total" data-bf-total></span></span>
+  <span class="upsell__txt"><b>Ajouter le petit-déjeuner</b><span>En terrasse, entre piscine et vignes</span><span class="upsell__total" data-bf-total></span></span>
   <span class="upsell__box" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>
 </label></div>
-      <div class="full"><button class="btn btn--block" type="submit">Envoyer ma demande <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="full"><div class="terms">
+  <p class="terms__t">Avant d'envoyer votre demande</p>
+  <dl>
+    <div><dt>Réponse</dt><dd><span class="todo">À compléter : délai de réponse</span></dd></div>
+    <div><dt>Arrivée et départ</dt><dd>Arrivée de 16h à 20h, départ de 8h30 à 11h</dd></div>
+    <div><dt>Acompte</dt><dd><span class="todo">À compléter : montant et moyen de paiement de l'acompte</span></dd></div>
+    <div><dt>Annulation</dt><dd><span class="todo">À compléter : conditions d'annulation</span></dd></div>
+  </dl>
+  <p class="terms__n">Envoyer une demande ne vous engage à rien : nous confirmons chaque séjour personnellement.</p>
+</div></div>
+      <div class="full"><button class="btn btn--block" type="submit">Demander un séjour <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="note" style="margin:10px 0 0;text-align:center">Votre messagerie s'ouvre avec la demande prête à envoyer. Vos données ne servent qu'à vous répondre.</p></div>
     </form>
     <div class="form__ok" role="status" tabindex="-1"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg> <b>Votre demande est prête.</b> Si votre messagerie ne s'est pas ouverte, écrivez-nous à <a href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a> ou appelez le <a href="tel:+33494441111">04 94 44 11 11</a>.</div>

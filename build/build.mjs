@@ -55,9 +55,11 @@ const img = (base, file, alt, { cls = "", eager = false, sizes = "", label = "",
   ? `<div class="ph ph--empty ${cls}" role="img" aria-label="${esc(alt)}">${icon(ico, "icon--lg")}</div>`
   : `<div class="ph ${cls}" data-label="${esc(label || alt)}"><img ${srcAttrs(base, file, sizes || "(max-width:700px) 100vw, 50vw")} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.classList.add('is-missing')"></div>`;
 
-const GLOBAL_FROM = TF.a_partir_de_global;
+// Prix masqués pour l'instant (demande de Cyril) : passer à true pour les réafficher depuis content/tarifs.json.
+const SHOW_PRICES = false;
+const GLOBAL_FROM = SHOW_PRICES ? TF.a_partir_de_global : null;
 const FROM_LABEL = GLOBAL_FROM ? `Dès ${GLOBAL_FROM} €` : "Tarif selon vos dates";
-const priceOf = (slug) => TF.chambres?.[slug]?.a_partir_de ?? null;
+const priceOf = (slug) => (SHOW_PRICES ? TF.chambres?.[slug]?.a_partir_de ?? null : null);
 const priceHtml = (slug, long = false) => {
   const p = priceOf(slug);
   return p
@@ -142,7 +144,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
     <nav class="nav" aria-label="Navigation principale">${nav}</nav>
     <a class="lang" data-switch href="${base}en/${canonical || "index.html"}" hreflang="en" lang="en" aria-label="English version">EN</a>
     <a class="header__tel" href="tel:${TEL}">${icon("phone", "icon--sm")}<span>${C.telephone_affiche}</span></a>
-    <a class="btn header__cta" href="${base}contact.html">Réserver</a>
+    <a class="btn header__cta" href="${base}contact.html">Demander un séjour</a>
     <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer">${icon("menu")}</button>
   </div>
 </header>
@@ -153,7 +155,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
     <nav aria-label="Navigation mobile"><a href="${base}index.html">Accueil</a>${navM}</nav>
     <a class="drawer__lang" data-switch href="${base}en/${canonical || "index.html"}" hreflang="en" lang="en">English version</a>
     <div class="drawer__contact">
-      <a class="btn btn--block" href="${base}contact.html">Demander mes dates</a>
+      <a class="btn btn--block" href="${base}contact.html">Demander un séjour</a>
       <a class="btn btn--ghost btn--block" href="tel:${TEL}">${icon("phone", "icon--sm")} ${C.telephone_affiche}</a>
     </div>
   </div>
@@ -202,10 +204,30 @@ function footer(base, canonical = "") {
 </footer>`;
 }
 
-const mobileBar = (base, { title = GLOBAL_FROM ? `${FROM_LABEL} / nuit` : "Tarif selon vos dates", href = "contact.html", cta = "Vérifier les dates" } = {}) =>
-  `<div class="mbar" role="region" aria-label="Réservation rapide">
-  <div class="mbar__txt"><strong>${title}</strong><span>${icon("star")} ${num(B.note_globale)} · ${B.nombre_avis} avis Booking</span></div>
-  <a class="btn" href="${base}${href}">${cta}</a>
+// Barre mobile : trois extraits d'avis réels (Booking) qui défilent, et l'appel à demander un séjour.
+const MBAR_QUOTES = [
+  ["Calme absolu. Propriétaires charmants.", "Patrick"],
+  ["Le cadre est magnifique.", "Sandrine"],
+  ["Vraiment une super localisation.", "Florent"],
+];
+const mobileBar = (base, { href = "contact.html" } = {}) =>
+  `<div class="mbar" role="region" aria-label="Demander un séjour">
+  <div class="mbar__txt"><div class="mbar__quotes">${MBAR_QUOTES.map(([q, a]) => `<p class="mbar__q">« ${q} »<span>${a} · avis Booking</span></p>`).join("")}</div></div>
+  <a class="btn" href="${base}${href}">Demander un séjour</a>
+</div>`;
+
+// Conditions affichées avant l'envoi d'une demande. Une valeur absente de content/infos-pratiques.json
+// s'affiche comme un emplacement « À compléter » bien visible.
+const todo = (label) => `<span class="todo">À compléter : ${label}</span>`;
+const termsBlock = () => `<div class="terms">
+  <p class="terms__t">Avant d'envoyer votre demande</p>
+  <dl>
+    <div><dt>Réponse</dt><dd>${IP.delai_reponse ? esc(IP.delai_reponse) : todo("délai de réponse")}</dd></div>
+    <div><dt>Arrivée et départ</dt><dd>Arrivée de 16h à 20h, départ de 8h30 à 11h</dd></div>
+    <div><dt>Acompte</dt><dd>${IP.acompte ? esc(IP.acompte) : todo("montant et moyen de paiement de l'acompte")}</dd></div>
+    <div><dt>Annulation</dt><dd>${IP.annulation_directe ? esc(IP.annulation_directe) : todo("conditions d'annulation")}</dd></div>
+  </dl>
+  <p class="terms__n">Envoyer une demande ne vous engage à rien : nous confirmons chaque séjour personnellement.</p>
 </div>`;
 
 const roomOptions = (selected = "") =>
@@ -274,7 +296,7 @@ const knowBlock = () => `<div class="know">${KNOW.map(([i, t, d]) => `<div class
 const FAQ = [
   ...(GLOBAL_FROM ? [["Quels sont vos tarifs ?", `De ${GLOBAL_FROM} à ${num(TF.jusqu_a_global)} € la nuit selon la saison et le logement. L'Auberge est ouverte ${TF.saison}. Indiquez vos dates : nous vous répondons avec le tarif exact.`]] : []),
   ["Comment réserver en direct ?", `Indiquez vos dates dans le formulaire de demande ou appelez-nous au ${C.telephone_affiche}. Nous vous répondons personnellement avec la disponibilité et le tarif exact pour votre séjour.`],
-  ["Le petit-déjeuner est-il inclus ?", `Non, il est proposé sur demande${TF.petit_dejeuner.prix_par_personne ? ` (${TF.petit_dejeuner.prix_par_personne} € par personne)` : ""}. Le petit-déjeuner continental se prend en terrasse, entre piscine et vignes.`],
+  ["Le petit-déjeuner est-il inclus ?", `Non, il est proposé sur demande${SHOW_PRICES && TF.petit_dejeuner.prix_par_personne ? ` (${TF.petit_dejeuner.prix_par_personne} € par personne)` : ""}. Le petit-déjeuner continental se prend en terrasse, entre piscine et vignes.`],
   ["La piscine est-elle chauffée ?", "Oui, la piscine extérieure est chauffée à partir du mois de juin. Elle dispose d'un espace peu profond."],
   ["Y a-t-il un parking ?", "Oui, un parking privé gratuit est à votre disposition sur place. Une voiture est conseillée pour profiter des plages et des villages."],
   ["Les plages sont-elles accessibles facilement ?", "L'Auberge se trouve à environ 1 km des plages de Pampelonne, à 4 km du village de Ramatuelle et à 6 km de Saint-Tropez. Nous pouvons vous aider à réserver votre plage."],
@@ -285,7 +307,7 @@ const faqBlock = () => `<div class="faq">${FAQ.map(([q, a], i) => `<details${i =
 const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
 
 // Option petit-déjeuner proposée au moment de réserver (total calculé selon nuits et voyageurs).
-const BF_PRICE = TF.petit_dejeuner?.prix_par_personne || 0;
+const BF_PRICE = SHOW_PRICES ? TF.petit_dejeuner?.prix_par_personne || 0 : 0;
 const breakfastOption = (base, id) => `<label class="upsell" for="${id}-pd">
   <input type="checkbox" id="${id}-pd" name="petitdej" value="1" data-bf="${BF_PRICE}">
   <span class="upsell__img">${exists(PH.intro2) ? `<img ${srcAttrs(base, PH.intro2, "96px")} alt="" loading="lazy" decoding="async">` : ""}</span>
@@ -299,7 +321,7 @@ const ctaBand = (base) => `<section class="section section--tight"><div class="w
     ${img(base, PH.cta, "", { label: " " })}
     <div><h2>Vos dates sont libres ?</h2><p>Dites-nous quand vous venez : nous vous répondons personnellement avec la disponibilité et le tarif de chaque logement.</p></div>
     <div class="cta__actions">
-      <a class="btn btn--light" href="${base}contact.html">Demander mes dates ${icon("arrow", "icon--sm")}</a>
+      <a class="btn btn--light" href="${base}contact.html">Demander un séjour ${icon("arrow", "icon--sm")}</a>
       <a href="tel:${TEL}">${icon("phone", "icon--sm")} ${C.telephone_affiche}</a>
       <a href="mailto:${C.email}">${icon("mail", "icon--sm")} ${C.email}</a>
     </div>
@@ -325,13 +347,14 @@ function home() {
   <div class="wrap hero__in">
     <h1 id="h-hero">Entre vignes et mer, le calme absolu à Ramatuelle</h1>
     <p class="hero__sub">Un hôtel de charme avec piscine chauffée, à 6 km de Saint-Tropez : sept chambres, studio et suites, chacun avec sa terrasse privative.</p>
-    <form class="bookbar" action="contact.html" method="get" data-dates data-search ${dpAttrs} aria-label="Vérifier les disponibilités">
+    <a class="btn hero__open" href="contact.html" data-open-search aria-controls="h-search" aria-expanded="false">Demander un séjour</a>
+    <form class="bookbar" id="h-search" action="contact.html" method="get" data-dates data-search ${dpAttrs} aria-label="Demander un séjour">
       ${dateHidden}
       ${dateBtn("h-a", "a", "Arrivée", "bookbar__f")}
       ${dateBtn("h-d", "d", "Départ", "bookbar__f")}
       <div class="bookbar__f"><label for="h-p">Voyageurs</label><select id="h-p" name="personnes">${guestOptions(2)}</select></div>
       <div class="bookbar__f bookbar__f--wide"><label for="h-c">Logement</label><select id="h-c" name="chambre"><option value="">Tous les logements</option>${ROOMS.map((r) => `<option value="${r.slug}">${esc(shortName(r))}</option>`).join("")}</select></div>
-      <button class="btn" type="submit">${icon("cal", "icon--sm")} Vérifier les dates</button>
+      <button class="btn" type="submit">Demander un séjour</button>
     </form>
     <p class="bookbar__note">${icon("check", "icon--sm")} ${GLOBAL_FROM ? `Chambres dès ${GLOBAL_FROM} € la nuit · ` : ""}Réservation en direct · Réponse personnelle · Sans engagement</p>
   </div>
@@ -492,8 +515,8 @@ function roomsPage() {
   <div class="section__head"><div><h2 id="h-cmp">Les 7 logements en un coup d'œil</h2></div></div>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau comparatif des logements">
   <table class="compare">
-    <thead><tr><th scope="col">Logement</th><th scope="col">Surface</th><th scope="col">Voyageurs</th><th scope="col">Couchage</th><th scope="col">Cuisine</th><th scope="col">Vue</th><th scope="col">Tarif</th></tr></thead>
-    <tbody>${ROOMS.map((r) => `<tr><th scope="row"><a href="chambres/${r.slug}.html">${esc(shortName(r))}</a></th><td>${r.surface_m2} m²</td><td>${r.personnes_max}</td><td>${r.lits.join("<br>")}</td><td>${hasKitchen(r) ? yes + " " + hasKitchen(r) : no}</td><td>${esc(viewOf(r))}</td><td>${priceOf(r.slug) ? priceOf(r.slug) + " €" : "Selon dates"}</td></tr>`).join("")}</tbody>
+    <thead><tr><th scope="col">Logement</th><th scope="col">Surface</th><th scope="col">Voyageurs</th><th scope="col">Couchage</th><th scope="col">Cuisine</th><th scope="col">Vue</th>${SHOW_PRICES ? `<th scope="col">Tarif</th>` : ""}</tr></thead>
+    <tbody>${ROOMS.map((r) => `<tr><th scope="row"><a href="chambres/${r.slug}.html">${esc(shortName(r))}</a></th><td>${r.surface_m2} m²</td><td>${r.personnes_max}</td><td>${r.lits.join("<br>")}</td><td>${hasKitchen(r) ? yes + " " + hasKitchen(r) : no}</td><td>${esc(viewOf(r))}</td>${SHOW_PRICES ? `<td>${priceOf(r.slug) ? priceOf(r.slug) + " €" : "Selon dates"}</td>` : ""}</tr>`).join("")}</tbody>
   </table></div>
   ${GLOBAL_FROM ? `<p class="note" style="margin-top:14px">Tarifs : de ${GLOBAL_FROM} à ${num(TF.jusqu_a_global)} € la nuit selon la saison et le logement. Ouverture ${TF.saison}. Tarif exact pour vos dates avec notre réponse.</p>` : ""}
   <p class="note" style="margin-top:14px">Dans tous les logements : climatisation, TV, Wi-Fi, coffre-fort, mini-bar, sèche-cheveux, produits d'accueil et terrasse privative.</p>
@@ -583,7 +606,7 @@ function roomPage(r, i) {
         <div><label for="b-p">Voyageurs</label><select id="b-p" name="personnes">${guestOptions(Math.min(2, r.personnes_max), r.personnes_max)}</select></div>
       </div>
       ${breakfastOption(base, "b")}
-      <button class="btn btn--block" type="submit">Vérifier la disponibilité</button>
+      <button class="btn btn--block" type="submit">Demander un séjour</button>
       <p class="bookcard__nights" data-nights data-empty="Sans engagement · aucun paiement à cette étape"></p>
       <ul class="bookcard__list">
         <li>${icon("check", "icon--sm")} Réponse personnelle des propriétaires</li>
@@ -608,14 +631,14 @@ ${ctaBand(base)}
 </dialog>`;
   const ld = { "@context": "https://schema.org", "@type": "HotelRoom", name: r.nom, description: r.description, floorSize: { "@type": "QuantitativeValue", value: r.surface_m2, unitCode: "MTK" }, occupancy: { "@type": "QuantitativeValue", maxValue: r.personnes_max }, bed: r.lits.join(", "), amenityFeature: r.equipements.map((e) => ({ "@type": "LocationFeatureSpecification", name: e, value: true })), containedInPlace: { "@type": "BedAndBreakfast", name: site.nom } };
   return layout({ title: `${r.nom}, ${r.surface_m2} m² avec terrasse · près de Saint-Tropez | Auberge de l'Oumède`, desc: r.description.slice(0, 155), body, base, active: "chambres", canonical: `chambres/${r.slug}.html`, jsonld: ld, ogImage: roomPhotos(r).list[0],
-    mbar: mobileBar(base, { title: priceOf(r.slug) ? `${priceOf(r.slug)} € / nuit` : GLOBAL_FROM ? `${FROM_LABEL} / nuit` : "Tarif selon vos dates", href: `contact.html?chambre=${r.slug}`, cta: "Vérifier les dates" }) });
+    mbar: mobileBar(base, { href: `contact.html?chambre=${r.slug}` }) });
 }
 
 function servicesPage() {
   const base = "";
   const pd = TF.petit_dejeuner;
   const menu = pd.menu?.length
-    ? `<ul class="menu-list">${pd.menu.map((m) => `<li><span>${esc(m.nom || m)}</span>${m.prix ? `<b>${m.prix} €</b>` : ""}</li>`).join("")}</ul>`
+    ? `<ul class="menu-list">${pd.menu.map((m) => `<li><span>${esc(m.nom || m)}</span>${SHOW_PRICES && m.prix ? `<b>${m.prix} €</b>` : ""}</li>`).join("")}</ul>`
     : `<div class="placeholder"><strong>${icon("info", "icon--sm")} Carte détaillée bientôt en ligne</strong><p>Le détail du petit-déjeuner sera publié ici très prochainement. D'ici là, nous vous le présentons volontiers avec notre réponse.</p></div>`;
   const body = `
 <section class="pagehead"><div class="wrap">
@@ -638,7 +661,7 @@ function servicesPage() {
         <li class="service__detail">${icon("coffee", "icon--sm")} Petit-déjeuner continental, sur demande</li>
         <li class="service__detail">${icon("sun", "icon--sm")} Servi en terrasse, entre piscine et vignes</li>
         <li class="service__detail">${icon("clock", "icon--sm")} Horaires : ${pd.horaires ? esc(pd.horaires) : "précisés à votre arrivée"}</li>
-        <li class="service__detail">${icon("card", "icon--sm")} Tarif : ${pd.prix_par_personne ? pd.prix_par_personne + " € par personne" : "communiqué sur demande"}</li>
+        <li class="service__detail">${icon("card", "icon--sm")} Tarif : ${SHOW_PRICES && pd.prix_par_personne ? pd.prix_par_personne + " € par personne" : "communiqué sur demande"}</li>
       </ul>
       <!-- À COMPLÉTER : renseigner content/tarifs.json > petit_dejeuner (menu, prix, horaires) puis relancer node build/build.mjs -->
       ${menu}
@@ -705,7 +728,8 @@ function contactPage() {
       <div class="field full"><label for="c-t">Téléphone <small>(facultatif)</small></label><input id="c-t" type="tel" name="tel" autocomplete="tel"></div>
       <div class="field full"><label for="c-m">Message <small>(facultatif)</small></label><textarea id="c-m" name="message" placeholder="Heure d'arrivée prévue, occasion particulière, réservation de plage…"></textarea></div>
       <div class="full">${breakfastOption("", "c")}</div>
-      <div class="full"><button class="btn btn--block" type="submit">Envoyer ma demande ${icon("arrow", "icon--sm")}</button>
+      <div class="full">${termsBlock()}</div>
+      <div class="full"><button class="btn btn--block" type="submit">Demander un séjour ${icon("arrow", "icon--sm")}</button>
       <p class="note" style="margin:10px 0 0;text-align:center">Votre messagerie s'ouvre avec la demande prête à envoyer. Vos données ne servent qu'à vous répondre.</p></div>
     </form>
     <div class="form__ok" role="status" tabindex="-1">${icon("check", "icon--sm")} <b>Votre demande est prête.</b> Si votre messagerie ne s'est pas ouverte, écrivez-nous à <a href="mailto:${C.email}">${C.email}</a> ou appelez le <a href="tel:${TEL}">${C.telephone_affiche}</a>.</div>

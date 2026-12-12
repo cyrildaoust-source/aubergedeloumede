@@ -123,13 +123,13 @@ p { margin: 0 0 1em; }
 .header__tel { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: .92rem; }
 .header__cta { min-height: 42px; padding: 8px 18px; }
 .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); align-items: center; justify-content: center; cursor: pointer; }
-@media (max-width: 1080px) { .header__tel span { display: none; } }
+@media (max-width: 1320px) { .header__tel span { display: none; } }
 @media (max-width: 960px) {
   .nav, .header__tel { display: none; }
   .burger { display: inline-flex; }
   .header__cta { padding: 8px 14px; font-size: .88rem; }
 }
-@media (max-width: 380px) { .header__cta { display: none; } }
+@media (max-width: 560px) { .header__cta { display: none; } }
 
 /* Mobile drawer */
 .drawer { position: fixed; inset: 0; z-index: 100; display: none; }
@@ -947,3 +947,47 @@ main a, main p, main li, main dd { overflow-wrap: break-word; }
   .cta { padding: 28px 22px; }
 }
 @media (max-width: 430px) { .form .field--dp { grid-column: span 2; } }
+
+/* ==========================================================================
+   Accueil mobile : la photo, le titre et un seul bouton ; la recherche s'ouvre ensuite
+   ========================================================================== */
+.hero__open { display: none; }
+@media (max-width: 700px) {
+  .hero__open { display: inline-flex; min-height: 52px; padding: 0 28px; }
+  .hero:not(.is-search) .hero__sub,
+  .hero:not(.is-search) .bookbar,
+  .hero:not(.is-search) .bookbar__note { display: none; }
+  .hero.is-search .hero__open { display: none; }
+  .hero { min-height: 78svh; }
+  .hero.is-search { min-height: 0; }
+}
+
+/* Intros en Inter : la Cormorant reste réservée aux titres */
+.lead { font-family: var(--sans); font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; }
+
+/* Barre mobile : extraits d'avis qui se relaient en fondu */
+.mbar__quotes { display: grid; }
+.mbar__q { grid-area: 1 / 1; margin: 0; font-size: .86rem; line-height: 1.35; color: var(--ink); opacity: 0; animation: mbar-q 12s infinite; }
+.mbar__q span { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+.mbar__q:nth-child(2) { animation-delay: 4s; }
+.mbar__q:nth-child(3) { animation-delay: 8s; }
+@keyframes mbar-q { 0%, 30% { opacity: 1; } 34%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mbar__q:first-child { opacity: 1; } }
+
+/* Conditions avant l'envoi */
+.terms { border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; background: var(--cream); }
+.terms__t { font-weight: 600; margin: 0 0 10px; }
+.terms dl { margin: 0; display: grid; gap: 8px; }
+.terms dl > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; font-size: .92rem; }
+.terms dt { color: var(--muted); }
+.terms dd { margin: 0; }
+.terms__n { font-size: .86rem; color: var(--ink-2); margin: 12px 0 0; }
+.todo { display: inline-block; font-size: .82rem; color: var(--terra-2); border: 1px dashed var(--terra); border-radius: var(--r-sm); padding: 1px 8px; background: #fbf1ea; }
+@media (max-width: 420px) { .terms dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* En-tête : les liens ne passent jamais sur deux lignes ; menu repliable dès que la place manque */
+.nav a, .header__tel { white-space: nowrap; }
+@media (max-width: 1140px) {
+  .nav, .header__tel { display: none; }
+  .burger { display: inline-flex; }
+}

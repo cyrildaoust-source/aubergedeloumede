@@ -308,7 +308,6 @@ function home() {
 <section class="hero" aria-labelledby="h-hero">
   <div class="hero__media"><img ${srcAttrs("", PH.hero, "100vw")} alt="${PH.heroAlt}" fetchpriority="high" decoding="async" onerror="this.classList.add('is-missing')"></div>
   <div class="wrap hero__in">
-    <a class="score-pill hero__badges" href="#avis"><b>${num(B.note_globale)}</b><span>${B.mention} · ${B.nombre_avis} avis Booking</span></a>
     <h1 id="h-hero">Entre vignes et mer, <em>le calme absolu</em> à Ramatuelle</h1>
     <p class="hero__sub">Un hôtel de charme avec piscine chauffée, à 6 km de Saint-Tropez : sept chambres, studio et suites, chacun avec sa terrasse privative.</p>
     <form class="bookbar" action="contact.html" method="get" data-dates data-search ${dpAttrs} aria-label="Vérifier les disponibilités">

@@ -4,7 +4,6 @@
 
 /* Polices hébergées localement (pas d'appel à Google : conforme RGPD). Licence SIL OFL. */
 @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(../fonts/cormorant-garamond-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 600; font-display: swap; src: url(../fonts/cormorant-garamond-italic-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/inter-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 
 :root {
@@ -54,6 +53,7 @@ body {
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 b, strong, th { font-weight: 600; }
+em, i, cite, address, dfn, var { font-style: normal; }
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; line-height: 1.12; margin: 0 0 .5em; letter-spacing: -.01em; }
 h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
@@ -572,7 +572,7 @@ img { height: auto; }
 .logo__sprig { width: 30px; height: 40px; color: var(--olive); flex: none; }
 .logo__txt { display: flex; flex-direction: column; align-items: flex-start; }
 .logo__pre { font-family: var(--sans); font-size: .58rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--olive); }
-.logo__name { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.85rem; letter-spacing: -.005em; margin: 1px 0 2px; white-space: nowrap; }
+.logo__name { font-family: var(--serif); font-weight: 600; font-size: 1.85rem; letter-spacing: -.005em; margin: 1px 0 2px; white-space: nowrap; }
 .logo__place { display: flex; align-items: center; gap: 6px; font-family: var(--serif); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--terra); }
 .logo__place::before, .logo__place::after { content: ""; width: 14px; height: 1px; background: currentColor; opacity: .6; }
 .footer .logo { color: var(--white); }
@@ -619,9 +619,6 @@ img { height: auto; }
 body, .section--sand, .trust { background-image: var(--paper); }
 .section--sand { background-color: var(--sand); }
 
-/* Titres : un mot en italique, couleur olive, comme une main qui souligne */
-h1 em, h2 em { font-style: italic; color: var(--olive); }
-.hero h1 em, .cta h2 em { color: #e9dfc4; }
 .lead { font-family: var(--serif); font-size: clamp(1.25rem, 1.8vw, 1.45rem); line-height: 1.5; color: var(--ink-2); }
 
 /* Boutons et navigation : coins nets, pas de pilule */
@@ -658,7 +655,7 @@ h1 em, h2 em { font-style: italic; color: var(--olive); }
 .services--rows .service .ph { aspect-ratio: 4/5; max-height: 520px; width: 100%; }
 .services--rows .service .ph--print { aspect-ratio: 5/4; transform: rotate(-1.4deg); }
 .services--rows .service__body { padding: 0; max-width: 46ch; }
-.services--rows .service__body h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-style: italic; }
+.services--rows .service__body h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
 .services--rows .service__body p { font-size: 1.05rem; }
 .services--rows .service__detail { margin-top: 8px; }
 @media (max-width: 760px) {
@@ -676,7 +673,7 @@ h1 em, h2 em { font-style: italic; color: var(--olive); }
 .footer__vine { position: absolute; right: -40px; top: -30px; width: 340px; color: #b9c29c; opacity: .14; pointer-events: none; }
 .footer__vine .vine { width: 100%; height: auto; }
 .footer .wrap { position: relative; }
-.footer h3 { font-style: italic; color: #e9dfc4; }
+.footer h3 { color: #e9dfc4; }
 
 /* Étoiles et notes à l'ocre */
 .stars, .stars .icon { color: var(--star); }
@@ -721,7 +718,7 @@ h1 em, h2 em { font-style: italic; color: var(--olive); }
 .dpk__close:hover { background: var(--sand); }
 .dpk__body { display: grid; grid-template-columns: 170px 1fr; }
 .dpk__presets { border-right: 1px solid var(--line); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
-.dpk__presets p { margin: 0 8px 8px; font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--olive); }
+.dpk__presets p { margin: 0 8px 8px; font-family: var(--serif); font-size: 1.05rem; color: var(--olive); }
 .dpk__presets button { text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: var(--r-sm); cursor: pointer; font-size: .92rem; }
 .dpk__presets button span { display: block; font-size: .8rem; color: var(--muted); }
 .dpk__presets button:hover { background: var(--sand); }
@@ -903,3 +900,32 @@ p, li, blockquote { text-wrap: pretty; }
   .drawer__lang { display: inline-block; }
   .rd .map { aspect-ratio: 4 / 3; min-height: 0; }
 }
+
+/* ==========================================================================
+   Animation d'arrivée : la branche du logo se dessine, le nom apparaît,
+   puis le voile s'efface. 2 s au total, une fois par session, un clic la passe.
+   ========================================================================== */
+.intro { display: none; }
+.has-intro .intro {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; cursor: pointer;
+  background: var(--cream) var(--paper);
+  animation: intro-out .5s ease-in-out 1.5s forwards;
+}
+.intro__logo { display: flex; align-items: center; gap: 18px; color: var(--ink); transform: scale(1.6); }
+.intro__sprig { width: 42px; height: 56px; color: var(--olive); flex: none; overflow: visible; }
+.intro__sprig path { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; animation: intro-draw .7s ease-out forwards; }
+.intro__sprig path:nth-child(2) { animation-delay: .15s; }
+.intro__sprig path:nth-child(3) { animation-delay: .25s; }
+.intro__sprig path:nth-child(4) { animation-delay: .35s; }
+.intro__sprig path:nth-child(5) { animation-delay: .45s; }
+.intro__sprig circle { opacity: 0; animation: intro-fade .3s ease-out .75s forwards; }
+.intro .logo__txt { opacity: 0; transform: translateY(6px); animation: intro-rise .6s ease-out .35s forwards; }
+.intro .logo__pre, .intro .logo__place { animation: intro-track .9s ease-out .35s both; }
+.intro.is-skip { animation: intro-out .25s ease-in forwards; }
+@keyframes intro-draw { to { stroke-dashoffset: 0; fill-opacity: .18; } }
+@keyframes intro-fade { to { opacity: 1; } }
+@keyframes intro-rise { to { opacity: 1; transform: none; } }
+@keyframes intro-track { from { letter-spacing: .55em; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@media (max-width: 520px) { .intro__logo { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .has-intro .intro { display: none; } }

@@ -80,6 +80,11 @@ const NAV = [
   ["contact.html", "Contact", "contact"],
 ];
 
+// Animation d'arrivée : le logo se dessine, puis s'efface (une fois par session, voir main.js et style.css).
+const INTRO_SVG = `<svg class="intro__sprig" viewBox="0 0 30 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path pathLength="1" d="M15 39C15 28 14 16 18 2"/><path pathLength="1" d="M15.2 30c-4-1-7-4-8-8 4 .5 7 3.5 8 8Z" fill="currentColor" fill-opacity=".18"/><path pathLength="1" d="M15.4 24c4-1.2 6.6-4.4 7.2-8.4-4 .8-6.6 4-7.2 8.4Z" fill="currentColor" fill-opacity=".18"/><path pathLength="1" d="M15.8 17c-3.6-1.4-5.8-4.6-6-8.4 3.6 1.2 5.8 4.4 6 8.4Z" fill="currentColor" fill-opacity=".18"/><path pathLength="1" d="M16.8 11c3.2-1.6 5-4.6 5-8-3.2 1.4-5 4.4-5 8Z" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="33.5" r="1.8" fill="currentColor" stroke="none"/></svg>`;
+const INTRO = `<div class="intro" aria-hidden="true" data-intro><div class="intro__logo">${INTRO_SVG}<span class="logo__txt"><span class="logo__pre">Auberge de</span><span class="logo__name">l'Oumède</span><span class="logo__place">Ramatuelle</span></span></div></div>`;
+const INTRO_HEAD = `<script>try{if(!sessionStorage.getItem("oumede-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-intro");sessionStorage.setItem("oumede-intro","1")}catch(e){}</script>`;
+
 const LOGO = (base) => `<a class="logo" href="${base}index.html" aria-label="Auberge de l'Oumède, Ramatuelle : accueil">
   <svg class="logo__sprig" viewBox="0 0 30 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M15 39C15 28 14 16 18 2"/><path d="M15.2 30c-4-1-7-4-8-8 4 .5 7 3.5 8 8Z" fill="currentColor" fill-opacity=".18"/><path d="M15.4 24c4-1.2 6.6-4.4 7.2-8.4-4 .8-6.6 4-7.2 8.4Z" fill="currentColor" fill-opacity=".18"/><path d="M15.8 17c-3.6-1.4-5.8-4.6-6-8.4 3.6 1.2 5.8 4.4 6 8.4Z" fill="currentColor" fill-opacity=".18"/><path d="M16.8 11c3.2-1.6 5-4.6 5-8-3.2 1.4-5 4.4-5 8Z" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="33.5" r="1.8" fill="currentColor" stroke="none"/></svg>
   <span class="logo__txt"><span class="logo__pre">Auberge de</span><span class="logo__name">l'Oumède</span><span class="logo__place">Ramatuelle</span></span>
@@ -117,9 +122,11 @@ function layoutHtml({ title, desc, base = "", body, active = "", canonical = "",
 <link rel="preload" href="${base}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${base}assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/css/style.css">
+${INTRO_HEAD}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body${mbar ? ' class="has-mbar"' : ""}>
+${INTRO}
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="header">
   <div class="wrap header__in">
@@ -282,7 +289,7 @@ const ctaBand = (base) => `<section class="section section--tight"><div class="w
   ${orn("orn--center")}
   <div class="cta">
     ${img(base, PH.cta, "", { label: " " })}
-    <div><h2>Vos dates <em>sont libres ?</em></h2><p>Dites-nous quand vous venez : nous vous répondons personnellement avec la disponibilité et le tarif de chaque logement.</p></div>
+    <div><h2>Vos dates sont libres ?</h2><p>Dites-nous quand vous venez : nous vous répondons personnellement avec la disponibilité et le tarif de chaque logement.</p></div>
     <div class="cta__actions">
       <a class="btn btn--light" href="${base}contact.html">Demander mes dates ${icon("arrow", "icon--sm")}</a>
       <a href="tel:${TEL}">${icon("phone", "icon--sm")} ${C.telephone_affiche}</a>
@@ -308,7 +315,7 @@ function home() {
 <section class="hero" aria-labelledby="h-hero">
   <div class="hero__media"><img ${srcAttrs("", PH.hero, "100vw")} alt="${PH.heroAlt}" fetchpriority="high" decoding="async" onerror="this.classList.add('is-missing')"></div>
   <div class="wrap hero__in">
-    <h1 id="h-hero">Entre vignes et mer, <em>le calme absolu</em> à Ramatuelle</h1>
+    <h1 id="h-hero">Entre vignes et mer, le calme absolu à Ramatuelle</h1>
     <p class="hero__sub">Un hôtel de charme avec piscine chauffée, à 6 km de Saint-Tropez : sept chambres, studio et suites, chacun avec sa terrasse privative.</p>
     <form class="bookbar" action="contact.html" method="get" data-dates data-search ${dpAttrs} aria-label="Vérifier les disponibilités">
       ${dateHidden}
@@ -359,7 +366,7 @@ function home() {
 <section class="section section--sand" id="chambres" aria-labelledby="h-rooms">
   <div class="wrap">
     <div class="section__head">
-      <div><h2 id="h-rooms">Choisissez votre <em>logement</em></h2><p>Sept logements, tous avec terrasse privative, climatisation, Wi-Fi et accès à la piscine.</p></div>
+      <div><h2 id="h-rooms">Choisissez votre logement</h2><p>Sept logements, tous avec terrasse privative, climatisation, Wi-Fi et accès à la piscine.</p></div>
     </div>
     <div class="filters filters--home">
       <div class="chips" role="group" aria-label="Filtrer les logements">
@@ -384,21 +391,21 @@ function home() {
 
 <section class="section section--sand" id="avis" aria-labelledby="h-avis">
   <div class="wrap">
-    <div class="section__head"><div><h2 id="h-avis">Ils ont aimé le calme <em>et l'accueil</em></h2></div><a class="link" href="ramatuelle.html#acces">Voir la situation ${icon("arrow", "icon--sm")}</a></div>
+    <div class="section__head"><div><h2 id="h-avis">Ils ont aimé le calme et l'accueil</h2></div><a class="link" href="ramatuelle.html#acces">Voir la situation ${icon("arrow", "icon--sm")}</a></div>
     ${reviewsBlock(base, { compact: true })}
   </div>
 </section>
 
 <section class="section" aria-labelledby="h-loc">
   <div class="wrap">
-    <div class="section__head"><div><h2 id="h-loc">Au calme, <em>tout près de tout</em></h2><p>${esc(site.situation.texte)}</p></div></div>
+    <div class="section__head"><div><h2 id="h-loc">Au calme, tout près de tout</h2><p>${esc(site.situation.texte)}</p></div></div>
     ${locationBlock(base)}
   </div>
 </section>
 
 <section class="section section--sand" id="bon-a-savoir" aria-labelledby="h-know">
   <div class="wrap">
-    <div class="section__head"><div><h2 id="h-know">Avant de <em>réserver</em></h2></div></div>
+    <div class="section__head"><div><h2 id="h-know">Avant de réserver</h2></div></div>
     ${knowBlock()}
     <div class="faq-wrap">
       <div><h3>Questions fréquentes</h3><p>Une autre question ? Appelez-nous au <a href="tel:${TEL}">${C.telephone_affiche}</a>, nous répondons nous-mêmes.</p></div>
@@ -450,7 +457,7 @@ function roomsPage() {
   const body = `
 <section class="pagehead"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / <span>Chambres & suites</span></nav>
-  <h1>Chambres, studio <em>& suites</em></h1>
+  <h1>Chambres, studio & suites</h1>
   <p class="lead">Sept logements de 25 à 57 m², tous avec terrasse privative, climatisation et Wi-Fi. Pour deux, en famille ou pour un long séjour.</p>
 </div></section>
 <section class="section mt-0" style="padding-top:0"><div class="wrap">
@@ -474,7 +481,7 @@ function roomsPage() {
 </div></section>
 
 <section class="section section--sand" id="comparatif" aria-labelledby="h-cmp"><div class="wrap">
-  <div class="section__head"><div><h2 id="h-cmp">Les 7 logements <em>en un coup d'œil</em></h2></div></div>
+  <div class="section__head"><div><h2 id="h-cmp">Les 7 logements en un coup d'œil</h2></div></div>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau comparatif des logements">
   <table class="compare">
     <thead><tr><th scope="col">Logement</th><th scope="col">Surface</th><th scope="col">Voyageurs</th><th scope="col">Couchage</th><th scope="col">Cuisine</th><th scope="col">Vue</th><th scope="col">Tarif</th></tr></thead>
@@ -581,7 +588,7 @@ function roomPage(r, i) {
   </aside>
 </div>
 <section class="section section--sand" aria-labelledby="h-oth"><div class="wrap">
-  <div class="section__head"><div><h2 id="h-oth">Les autres <em>logements</em></h2></div><a class="link" href="../chambres.html#comparatif">Tableau comparatif ${icon("arrow", "icon--sm")}</a></div>
+  <div class="section__head"><div><h2 id="h-oth">Les autres logements</h2></div><a class="link" href="../chambres.html#comparatif">Tableau comparatif ${icon("arrow", "icon--sm")}</a></div>
   <div class="rooms rooms--scroll">${others.map((o) => roomCard(o, base)).join("")}</div>
 </div></section>
 ${ctaBand(base)}
@@ -640,7 +647,7 @@ function ramatuellePage() {
   const body = `
 <section class="pagehead"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / <span>Saint-Tropez & alentours</span></nav>
-  <h1>Saint-Tropez, Pampelonne <em>et Ramatuelle</em></h1>
+  <h1>Saint-Tropez, Pampelonne et Ramatuelle</h1>
   <p class="lead">${esc(DC.texte)} Plages mythiques, village perché, marché provençal et sentiers du littoral : voici nos conseils.</p>
 </div></section>
 <section class="section" style="padding-top:0"><div class="wrap">
@@ -651,7 +658,7 @@ function ramatuellePage() {
   </article>`).join("")}</div>
 </div></section>
 <section class="section" style="padding-top:0" aria-labelledby="h-evt"><div class="wrap">
-  <div class="section__head"><div><h2 id="h-evt">Où dormir pour <em>les grands rendez-vous</em></h2><p>L'Auberge est ouverte ${TF.saison || "de mai à octobre"}. Pensez à réserver tôt pour ces dates.</p></div></div>
+  <div class="section__head"><div><h2 id="h-evt">Où dormir pour les grands rendez-vous</h2><p>L'Auberge est ouverte ${TF.saison || "de mai à octobre"}. Pensez à réserver tôt pour ces dates.</p></div></div>
   <div class="discover">
     <article class="disc disc--card"><span class="disc__ico">${icon("etoile", "icon--lg")}</span><h3>Festival de Ramatuelle</h3><p><b>Début août.</b> Théâtre, musique et humour en plein air, au cœur du village de Ramatuelle, à 4 km de l'Auberge.</p></article>
     <article class="disc disc--card"><span class="disc__ico">${icon("wave", "icon--lg")}</span><h3>Les Voiles de Saint-Tropez</h3><p><b>Fin septembre – début octobre.</b> Les plus beaux voiliers classiques et modernes dans la baie. Le soir, retour au calme des vignes, loin de l'affluence du port.</p></article>
@@ -659,7 +666,7 @@ function ramatuellePage() {
   </div>
 </div></section>
 <section class="section section--sand" id="acces" aria-labelledby="h-acc"><div class="wrap">
-  <div class="section__head"><div><h2 id="h-acc">Venir <em>à l'Auberge</em></h2><p>${esc(site.situation.texte)} Accès par la route des plages, chemin de l'Oumède.</p></div></div>
+  <div class="section__head"><div><h2 id="h-acc">Venir à l'Auberge</h2><p>${esc(site.situation.texte)} Accès par la route des plages, chemin de l'Oumède.</p></div></div>
   ${locationBlock(base)}
   <div class="dist-group" style="margin-top:40px;max-width:560px"><h3>Restaurants à proximité</h3><ul class="dist">${Object.entries(DC.a_proximite_source_booking.restaurants).map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul></div>
 </div></section>
@@ -672,7 +679,7 @@ function contactPage() {
   const body = `
 <section class="pagehead"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / <span>Contact & réservation</span></nav>
-  <h1>Demandez <em>vos dates</em></h1>
+  <h1>Demandez vos dates</h1>
   <p class="lead">Indiquez votre séjour : nous vous répondons personnellement avec la disponibilité et le tarif. Aucun paiement n'est demandé à cette étape.</p>
 </div></section>
 <section class="section" style="padding-top:0"><div class="wrap contact">
@@ -741,7 +748,7 @@ function legalPage() {
 }
 
 function notFound() {
-  const body = `<section class="section"><div class="wrap center"><h1>Cette page s'est perdue <em>dans les vignes</em></h1><p class="lead" style="margin:0 auto 28px">La page demandée n'existe pas ou a changé d'adresse.</p><a class="btn" href="/index.html">Retour à l'accueil</a> <a class="btn btn--ghost" href="/chambres.html">Voir les chambres</a></div></section>`;
+  const body = `<section class="section"><div class="wrap center"><h1>Cette page s'est perdue dans les vignes</h1><p class="lead" style="margin:0 auto 28px">La page demandée n'existe pas ou a changé d'adresse.</p><a class="btn" href="/index.html">Retour à l'accueil</a> <a class="btn btn--ghost" href="/chambres.html">Voir les chambres</a></div></section>`;
   return layout({ title: "Page introuvable | Auberge de l'Oumède", desc: "Page introuvable.", body, base: "/", canonical: "404.html" });
 }
 

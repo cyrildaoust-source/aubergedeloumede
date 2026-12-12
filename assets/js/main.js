@@ -478,3 +478,18 @@ document.querySelectorAll("[data-load-map]").forEach(function (b) {
     f.src = f.dataset.src; f.hidden = false; m.querySelector(".map__fallback").hidden = true; f.focus();
   });
 });
+
+/* Animation d'arrivée : un clic, une touche ou un défilement la passe, puis on la retire */
+(function () {
+  var el = document.querySelector("[data-intro]");
+  if (!el) return;
+  if (!document.documentElement.classList.contains("has-intro")) { el.remove(); return; }
+  var skip = function () { el.classList.add("is-skip"); };
+  el.addEventListener("click", skip);
+  window.addEventListener("keydown", skip, { once: true });
+  window.addEventListener("wheel", skip, { once: true, passive: true });
+  window.addEventListener("touchmove", skip, { once: true, passive: true });
+  el.addEventListener("animationend", function (e) {
+    if (e.target === el && e.animationName === "intro-out") { el.remove(); document.documentElement.classList.remove("has-intro"); }
+  });
+})();

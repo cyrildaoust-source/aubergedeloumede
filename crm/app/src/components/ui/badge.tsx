@@ -3,13 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 text-sm whitespace-nowrap", {
+const badgeVariants = cva("inline-flex w-fit shrink-0 items-center rounded-full px-2.5 py-1 text-sm leading-none font-medium whitespace-nowrap", {
   variants: {
     variant: {
-      outline: "",
-      success: "border-success/40 text-success",
-      warning: "border-warning/40 text-warning",
-      destructive: "border-destructive/40 text-destructive",
+      outline: "bg-accent text-foreground",
+      success: "bg-success-soft text-success",
+      warning: "bg-warning-soft text-warning",
+      pool: "bg-pool-soft text-pool",
+      destructive: "bg-destructive-soft text-destructive",
     },
   },
   defaultVariants: { variant: "outline" },

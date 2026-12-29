@@ -7,7 +7,7 @@ function Alert({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="alert"
       role="alert"
-      className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-destructive/50 bg-card p-4 [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-destructive", className)}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-destructive-soft px-5 py-4 [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-destructive", className)}
       {...props}
     />
   );

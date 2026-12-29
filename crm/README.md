@@ -1,14 +1,20 @@
-# CRM « Caisse » de l'Auberge de l'Oumède
+# La caisse de l'Auberge de l'Oumède
 
-Outil privé de gestion pour Carla (réception, suivi des clients, ménage), prévu sur le sous-domaine `gestion.aubergedeloumede.com`.
+Outil privé pour la réception, le suivi des clients et le ménage, prévu sur `gestion.aubergedeloumede.com`.
 
-**Statut : maquette.** Rien ici n'est branché à une base de données ni aux plateformes de réservation. Toutes les données (clients, séjours, montants) sont fictives.
+C'est une maquette : les données sont fictives, rien n'est enregistré, et rien n'est relié à Booking.com, Airbnb ou Stripe.
 
-## Contenu
+- [`caisse-oumede.html`](caisse-oumede.html) : la caisse compilée en un seul fichier, à ouvrir dans un navigateur.
+- [`app/`](app) : le code source, en React et TypeScript, avec les composants shadcn/ui dans `app/src/components/ui`.
+- [`conception.md`](conception.md) : modules, synchronisation avec les plateformes, plan de travail, questions pour Carla.
 
-- [`caisse-oumede.html`](caisse-oumede.html) : maquette cliquable en un seul fichier, à ouvrir dans un navigateur. Écrans : Aujourd'hui, Planning, Fiche séjour, Chambres, Parcours client, Clients, Catalogue, Statistiques. Utilisable sur téléphone.
-- [`conception.md`](conception.md) : document de conception (modules, stack technique proposée, synchronisation Booking / Airbnb via un channel manager, plan de travail, questions pour Carla).
+## Modifier la caisse
 
-## Prochaines étapes
+```sh
+cd crm/app
+npm ci
+npm run dev      # aperçu pendant le travail
+npm run build    # vérifie les types et régénère ../caisse-oumede.html
+```
 
-Le document de conception liste les questions à poser à Carla (plateformes utilisées, paiements et acomptes, historique clients, partenaires d'activités, téléphone). Les réponses conditionnent le choix du channel manager et le développement réel.
+Les clients, les séjours, les prix et le catalogue sont dans `app/src/data.ts`.

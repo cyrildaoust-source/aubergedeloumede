@@ -1,8 +1,6 @@
 {
   "nom": "L'Auberge de l'Oumède",
-  "accroche": "Entre vignes et mer, le calme absolu à Ramatuelle",
-  "titre_seo": "Auberge de l'Oumède - Résidence provençale de charme au cœur des vignes de Ramatuelle",
-  "description_seo": "Résidence provençale de charme au cœur des vignes de Ramatuelle. Chambres et suite de standing à deux pas des plages de Pampelonne.",
+  "accroche": "Sept chambres et suites dans les vignes de Ramatuelle",
   "contact": {
     "adresse": "1035 chemin de l'Oumède",
     "code_postal": "83350",
@@ -17,15 +15,16 @@
     "fr",
     "en"
   ],
-  "pied_de_page": "© 2026 Auberge de l'Oumède. Tous droits réservés. Une adresse de charme à Ramatuelle.",
-  "newsletter": "Recevez nos actualités et attentions exclusives en vous inscrivant à notre newsletter",
+  "pied_de_page": "© 2026 Auberge de l'Oumède",
   "presentation": {
-    "titre": "Résidence provençale de charme au cœur des vignes de Ramatuelle",
-    "sous_titre": "Chambres et suite de standing à deux pas des plages de Pampelonne",
-    "texte": "Nichée au cœur des vignes de Ramatuelle, L'Auberge de l'Oumède offre un refuge paisible et confidentiel à quelques minutes des plages de Pampelonne et de Saint-Tropez. Une adresse de charme où confort, sérénité et douceur de vivre provençale se rencontrent, avec des services pensés pour un séjour tout en simplicité."
+    "titre": "Une maison provençale au milieu des vignes",
+    "texte": [
+      "L'Auberge est chemin de l'Oumède, sur la route des plages. Autour de la piscine, il y a des oliviers, une pergola et un jardin où chaque logement a sa terrasse.",
+      "On prend le petit-déjeuner dehors, puis on rejoint la plage ou le village en quelques minutes de voiture."
+    ]
   },
   "situation": {
-    "texte": "Dans un cadre calme, cette résidence typiquement provençale est située à environ 1 km des plages de Pampelonne, à 4 km du village de Ramatuelle et à 6 km de Saint-Tropez.",
+    "texte": "L'Auberge est à environ 1 km des plages de Pampelonne, à 4 km du village de Ramatuelle et à 6 km de Saint-Tropez. On y accède par la route des plages.",
     "acces_booking": "Chemin de l'Oumède (par la route des plages)",
     "temps_de_trajet_minutes": {
       "Aéroport de Nice": 90,
@@ -36,5 +35,6 @@
   "langues_parlees": [
     "Français",
     "Anglais"
-  ]
+  ],
+  "sous_accroche": "À 1 km de la plage de Pampelonne et à 6 km de Saint-Tropez. Chaque logement a sa terrasse, et la piscine est chauffée dès juin."
 }

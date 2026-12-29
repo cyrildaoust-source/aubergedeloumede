@@ -1,19 +1,35 @@
-# Informations à fournir – Auberge de l'Oumède
+# Informations à fournir
 
 Ce qu'il manque pour finir le site. Envoyez-les dans la conversation du projet ; chaque ligne indique où l'information sera saisie.
-Dernière mise à jour : 20 novembre 2026.
+Dernière mise à jour : 29 décembre 2026.
 
-## 1. Tarifs par logement (le plus important)
+## 0. Conditions affichées avant l'envoi d'une demande (le plus important)
 
-Le site affiche aujourd'hui « Dès 370 € » pour tout et « Tarif selon dates » sur chaque logement.
+Le site dit pour l'instant que l'acompte et l'annulation sont donnés avec la réponse. Trois informations manquent :
+
+- **Délai de réponse** : par exemple « Sous 24 h, 7 jours sur 7 ».
+- **Acompte** : montant ou pourcentage, et moyen de paiement (virement, carte, lien de paiement).
+- **Conditions d'annulation** pour une réservation en direct : jusqu'à quand l'annulation est gratuite, et ce qui est retenu ensuite.
+
+Saisie : `content/infos-pratiques.json` → `delai_reponse`, `acompte`, `annulation_directe`.
+
+## Saison 2027
+
+Le site annonce une ouverture du 1er mai au 4 octobre 2026. Donner les dates de 2027.
+
+Saisie : `content/tarifs.json`, puis `SEASON` dans `build/build.mjs` pour le calendrier.
+
+## 1. Tarifs par logement
+
+Les prix sont masqués pour l'instant (`SHOW_PRICES = false` dans `build/build.mjs`). Pour les réafficher, renseigner les tarifs puis passer cette valeur à `true`.
 Un prix « à partir de » par nuit suffit (basse saison), et si possible le prix en haute saison.
 
 | Logement | À partir de (€ / nuit) | Haute saison (€ / nuit) |
 |---|---|---|
-| Chambre 1 – Double Standard | | |
-| Chambre 2 – Double Standard | | |
-| Chambre 3 – Double Supérieure / Triple | | |
-| Chambre 4 – Double Supérieure | | |
+| Chambre 1, Double Standard | | |
+| Chambre 2, Double Standard | | |
+| Chambre 3, Double Supérieure / Triple | | |
+| Chambre 4, Double Supérieure | | |
 | Studio | | |
 | Suite Junior | | |
 | Suite de L'Oumède | | |

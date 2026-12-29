@@ -1,19 +1,15 @@
-import { SOURCES, TODAY, type Client, type Dispute, type LinkKind, type Stay } from "@/data";
-import { addDays, dayMonth, eur, nightsBetween, range } from "@/lib/format";
+import { SEASONS, seasonOf, SOURCES, TODAY, type Client, type Dispute, type LinkKind, type Stay, type Terms } from "@/data";
+import { addDays, dayMonth, eur, nightsBetween, plural, range } from "@/lib/format";
 import { isGone, roomOf, type Bill } from "@/store";
 
-/** Conditions proposées pour les réservations directes, à valider par l'Auberge. */
-export const TERMS = {
-  /** Part des nuits demandée à la réservation. */
-  deposit: 0.3,
-  /** Jours laissés pour payer le premier lien. */
-  linkDays: 3,
-  /** Le solde des nuits est dû ce nombre de jours avant l'arrivée. */
-  balance: 14,
-  /** Annulation sans frais au-delà de ce nombre de jours. */
-  free: 30,
-  /** En dessous ou à ce nombre de jours, toutes les nuits sont dues. */
-  full: 7,
+/** Jours laissés pour payer le premier lien. */
+const LINK_DAYS = 3;
+export const termsOf = (s: Stay) => s.termes ?? seasonOf(SEASONS, s.du).termes;
+const before = (n: number) => (n ? `${plural(n, "jour")} avant l'arrivée` : "à l'arrivée");
+export const depositText = (t: Terms) => (t.acompte >= 100 ? "100 % des nuits à la réservation" : `${t.acompte} % à la réservation, solde ${before(t.solde)}`);
+export const refundText = (t: Terms) => {
+  const kept = t.acompte >= 100 ? "nuits gardées" : "acompte gardé";
+  return t.gratuite === null ? `Pas de remboursement, ${kept}` : `Gratuite jusqu'à ${plural(t.gratuite, "jour")} avant, puis ${kept}`;
 };
 
 /** Plafond légal des paiements en espèces à un professionnel, selon le domicile fiscal du client. */
@@ -21,9 +17,9 @@ export const cashLimit = (c: Client) => (c.pays && c.pays !== "France" ? 10000 :
 export const cashPaid = (s: Stay) => s.pay.filter((p) => /espèces/.test(p.label)).reduce((n, p) => n + p.amount, 0);
 
 export const isDirect = (s: Stay) => s.src === "site" || s.src === "tel";
-export const depositOf = (rooms: number) => Math.round(rooms * TERMS.deposit);
-/** Réservé trop tard pour deux paiements : un seul lien, pour toutes les nuits. */
-export const singlePayment = (booked: string, du: string) => booked >= addDays(du, -TERMS.balance);
+export const depositOf = (rooms: number, t: Terms) => Math.round((rooms * t.acompte) / 100);
+/** Un seul lien, pour toutes les nuits : 100 % demandés, ou réservé trop tard pour deux paiements. */
+export const singlePayment = (booked: string, du: string, t: Terms) => t.acompte >= 100 || booked >= addDays(du, -t.solde);
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
@@ -40,12 +36,12 @@ export function schedule(s: Stay, b: Bill): Due[] {
     plan.push({ kind: "plateforme", label: `Par ${SOURCES[s.src]}`, amount, date: s.du });
     plan.push({ kind: "depart", label: "Au départ", amount: cents(b.total - amount), date: s.au });
   } else {
-    const booked = s.cree ?? TODAY, stayTotal = cents(b.rooms + b.tax), deposit = depositOf(b.rooms);
-    const first = [addDays(booked, TERMS.linkDays), s.du].sort()[0];
-    if (singlePayment(booked, s.du)) plan.push({ kind: "nuits", label: "Nuits", amount: stayTotal, date: first });
+    const booked = s.cree ?? TODAY, stayTotal = cents(b.rooms + b.tax), t = termsOf(s), deposit = depositOf(b.rooms, t);
+    const first = [addDays(booked, LINK_DAYS), s.du].sort()[0];
+    if (singlePayment(booked, s.du, t)) plan.push({ kind: "nuits", label: "Nuits", amount: stayTotal, date: first });
     else {
       plan.push({ kind: "acompte", label: "Acompte", amount: deposit, date: first });
-      plan.push({ kind: "solde", label: "Solde des nuits", amount: cents(stayTotal - deposit), date: addDays(s.du, -TERMS.balance) });
+      plan.push({ kind: "solde", label: "Solde des nuits", amount: cents(stayTotal - deposit), date: addDays(s.du, -t.solde) });
     }
     plan.push({ kind: "depart", label: "Extras, au départ", amount: b.extras, date: s.au });
   }
@@ -67,10 +63,10 @@ export function claims(s: Stay, b: Bill): Due[] {
 }
 
 export type CancelBy = "client" | "absent" | "auberge";
-/** Barème d'annulation : ce que l'Auberge garde, rend ou verse. La taxe de séjour n'est pas due sans séjour. */
+/** Selon les conditions du séjour : ce que l'Auberge garde, rend ou verse. La taxe de séjour n'est pas due sans séjour. */
 export function cancellation(s: Stay, b: Bill, by: CancelBy) {
-  const before = nightsBetween(TODAY, s.du);
-  const fee = by !== "absent" && before > TERMS.free ? 0 : by !== "absent" && before > TERMS.full ? depositOf(b.rooms) : b.rooms;
+  const t = termsOf(s), free = by !== "absent" && t.gratuite !== null && nightsBetween(TODAY, s.du) >= t.gratuite;
+  const fee = free ? 0 : depositOf(b.rooms, t);
   const owed = by === "auberge" ? 0 : fee;
   return {
     owed,
@@ -114,9 +110,11 @@ export function caseFile(s: Stay, c: Client, b: Bill, d?: Dispute) {
     s.annule ? `${s.annule.par === "absent" ? "Client non venu, constaté" : "Annulé"} le ${dayMonth(s.annule.date)}` : s.reelle && `Arrivée constatée le ${dayMonth(s.du)} à ${s.reelle}`,
     s.parti && `Départ constaté le ${dayMonth(s.au)} à ${s.parti}`,
     "",
+    isDirect(s) && `Paiement : ${depositText(termsOf(s))}`,
+    isDirect(s) && `Annulation : ${refundText(termsOf(s)).toLowerCase()}`,
     `Total : ${eur(b.total)}`,
     ...s.pay.map((p) => `${p.label} : ${eur(p.amount)}${p.d ? `, le ${dayMonth(p.d)}` : ""}`),
     "",
     ...proofs(s, d).map((p) => `${p.label} : ${p.value?.toLowerCase() ?? "non enregistré"}`),
-  ].filter((l) => l !== undefined).join("\n");
+  ].filter((l) => l !== undefined && l !== false).join("\n");
 }

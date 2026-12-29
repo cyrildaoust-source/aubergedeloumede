@@ -2,8 +2,8 @@ import { createContext, use, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import {
-  CATALOGUE, CHECKS, CITY_TAX, CLIENTS, DISPUTES, HOUSEKEEPING, NOW, REQUESTS, ROOMS, STAYS, TODAY,
-  type Article, type Category, type Client, type Dispute, type Housekeeping, type LinkKind, type Request, type Stay,
+  CATALOGUE, CHECKS, CITY_TAX, CLIENTS, DISPUTES, HOUSEKEEPING, NOW, REQUESTS, ROOMS, SEASONS, STAYS, TODAY,
+  type Article, type Category, type Client, type Dispute, type Housekeeping, type LinkKind, type Request, type Season, type Stay,
 } from "@/data";
 import { dayMonth, nightsBetween } from "@/lib/format";
 
@@ -11,6 +11,7 @@ type State = {
   /** Tous les séjours, y compris annulés. Les écrans lisent `stays`, sans les annulés. */
   allStays: Stay[];
   disputes: Dispute[];
+  seasons: Season[];
   clients: Client[];
   requests: Request[];
   rooms: Record<string, Housekeeping>;
@@ -19,7 +20,7 @@ type State = {
   done: Record<string, string>;
 };
 
-const initial: State = { allStays: STAYS, disputes: DISPUTES, clients: CLIENTS, requests: REQUESTS, rooms: HOUSEKEEPING, catalogue: CATALOGUE, done: {} };
+const initial: State = { allStays: STAYS, disputes: DISPUTES, seasons: SEASONS, clients: CLIENTS, requests: REQUESTS, rooms: HOUSEKEEPING, catalogue: CATALOGUE, done: {} };
 
 function useStore() {
   const [state, setState] = useState(initial);

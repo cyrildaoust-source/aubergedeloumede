@@ -10,8 +10,8 @@ import { Input, Textarea } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CATEGORIES, CITY_TAX, NOW, ROOMS, TODAY, type Category, type Client, type Dispute, type Request, type Stay } from "@/data";
-import { cancellation, cashLimit, cashPaid, caseFile, depositOf, singlePayment, TERMS, type CancelBy } from "@/payments";
+import { seasonOf, CATEGORIES, CITY_TAX, NOW, ROOMS, TODAY, type Category, type Client, type Dispute, type Request, type Season, type Stay, type Terms } from "@/data";
+import { cancellation, cashLimit, cashPaid, caseFile, depositOf, singlePayment, depositText, refundText, type CancelBy } from "@/payments";
 import { addDays, dayMonth, eur, nightsBetween, plural, range } from "@/lib/format";
 import { bill, isFree, isGone, roomOf, useCaisse } from "@/store";
 
@@ -20,6 +20,7 @@ type Open =
   | { kind: "add"; stay: Stay; category: Category }
   | { kind: "pay"; stay: Stay; amount?: number }
   | { kind: "cancel"; stay: Stay }
+  | { kind: "season"; season?: Season }
   | { kind: "case"; stay: Stay; dispute?: Dispute }
   | { kind: "times"; stay: Stay }
   | { kind: "note"; client: Client }
@@ -41,6 +42,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
           {sheet?.kind === "add" && <AddToBill {...sheet} close={close} />}
           {sheet?.kind === "pay" && <Pay {...sheet} close={close} />}
           {sheet?.kind === "cancel" && <Cancel {...sheet} close={close} />}
+          {sheet?.kind === "season" && <SeasonForm {...sheet} close={close} />}
           {sheet?.kind === "case" && <CaseFile {...sheet} />}
           {sheet?.kind === "times" && <Times {...sheet} close={close} />}
           {sheet?.kind === "note" && <Note {...sheet} close={close} />}
@@ -71,7 +73,7 @@ const Sum = ({ label, value, strong }: { label: string; value: string; strong?: 
 );
 
 function Booking({ room, du: day, request, close }: { room?: string; du?: string; request?: Request } & Close) {
-  const { stays, allStays, clients, client, commit, withRequest, article } = useCaisse();
+  const { stays, allStays, seasons, clients, client, commit, withRequest, article } = useCaisse();
   const firstDay = request?.du ?? day ?? TODAY;
   const lastDay = request?.au ?? addDays(firstDay, 2);
   const [nom, setNom] = useState(request?.nom ?? "");
@@ -88,6 +90,7 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
   const [src, setSrc] = useState<"tel" | "site">(request ? "site" : "tel");
   const [pdj, setPdj] = useState(false);
   const [deposit, setDeposit] = useState(true);
+  const [custom, setCustom] = useState<Terms>();
   const [missing, setMissing] = useState(false);
 
   const n = nightsBetween(du, au);
@@ -96,7 +99,8 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
   const breakfast = article("pdj").prix;
   const rooms = Math.max(0, n) * r.prix, tax = ad * Math.max(0, n) * CITY_TAX, breakfasts = pdj ? (ad + enf) * Math.max(0, n) * breakfast : 0;
   const total = rooms + tax + breakfasts;
-  const single = singlePayment(TODAY, du), first = single ? rooms + tax : depositOf(rooms);
+  const season = seasonOf(seasons, du), termes = custom ?? season.termes;
+  const single = singlePayment(TODAY, du, termes), first = single ? rooms + tax : depositOf(rooms, termes);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -108,7 +112,7 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
     const guest: Client = known ?? { id: `n${id}`, nom: name, email, tel, langue: request?.langue, notes: request?.msg, sejours: 1, total: 0, prefs: [], refus: [], acc: [] };
     commit(request ? `Séjour proposé à ${name}` : "Réservation créée", {
       allStays: [...allStays, {
-        id, cl: guest.id, room: roomId, du, au, src, ref: `OUM-2026-${String(100 + id).padStart(4, "0")}`, ad, enf, pdj, pay: [], cree: TODAY,
+        id, cl: guest.id, room: roomId, du, au, src, ref: `OUM-2026-${String(100 + id).padStart(4, "0")}`, ad, enf, pdj, pay: [], cree: TODAY, termes,
         liens: deposit ? { [single ? "nuits" : "acompte"]: { envoye: TODAY } } : {},
         lignes: pdj ? Array.from({ length: n }, (_, i) => ({ id: "pdj", q: ad + enf, d: addDays(du, i + 1).slice(5).split("-").reverse().join("/") })) : [],
       }],
@@ -151,14 +155,23 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
           </NativeSelect>
         </Field>
         <label className="col-span-2 flex min-h-11 items-center gap-3"><Checkbox checked={pdj} onCheckedChange={(v) => setPdj(v === true)} />Petit-déjeuner, {eur(breakfast)} par personne et par jour</label>
-        <label className="col-span-2 -mt-3 flex min-h-11 items-center gap-3"><Checkbox checked={deposit} onCheckedChange={(v) => setDeposit(v === true)} />{single ? "Envoyer le lien de paiement des nuits" : `Envoyer le lien d'acompte, ${TERMS.deposit * 100} % des nuits`}</label>
+        <Field className="col-span-2">
+          <FieldLabel htmlFor="conditions">Conditions</FieldLabel>
+          <NativeSelect id="conditions" value={custom ? "autre" : "saison"} onChange={(e) => setCustom(e.target.value === "autre" ? season.termes : undefined)}>
+            <option value="saison">{season.nom}</option>
+            <option value="autre">Pour ce séjour seulement</option>
+          </NativeSelect>
+          {!custom && <p className="text-sm text-muted-foreground">{depositText(termes)}. {refundText(termes)}.</p>}
+        </Field>
+        {custom && <TermsFields value={custom} onChange={setCustom} />}
+        <label className="col-span-2 flex min-h-11 items-center gap-3"><Checkbox checked={deposit} onCheckedChange={(v) => setDeposit(v === true)} />{single ? "Envoyer le lien de paiement des nuits" : `Envoyer le lien d'acompte, ${termes.acompte} % des nuits`}</label>
         <dl className="col-span-2 grid gap-1 border-t pt-4">
           <Sum label={`${r.nom}, ${plural(Math.max(0, n), "nuit")}`} value={eur(rooms)} />
           <Sum label="Taxe de séjour" value={eur(tax)} />
           {pdj && <Sum label="Petit-déjeuner" value={eur(breakfasts)} />}
           <Sum label="Total" value={eur(total)} strong />
           {deposit && <Sum label={single ? "À payer maintenant" : "Acompte à payer maintenant"} value={eur(first)} />}
-          {!single && <Sum label={`Solde des nuits, le ${dayMonth(addDays(du, -TERMS.balance))}`} value={eur(rooms + tax - depositOf(rooms))} />}
+          {!single && <Sum label={`Solde des nuits, le ${dayMonth(addDays(du, -termes.solde))}`} value={eur(rooms + tax - depositOf(rooms, termes))} />}
         </dl>
         <Button type="submit" className="col-span-2" disabled={n <= 0 || Boolean(clash)}>{request ? "Proposer ce séjour" : "Créer la réservation"}</Button>
       </form>
@@ -233,6 +246,83 @@ function Pay({ stay, amount: asked, close }: { stay: Stay; amount?: number } & C
         {METHODS.map((m) => <Button key={m} variant="outline" className="h-12" onClick={() => pay(m)}>{m}</Button>)}
       </div>
       <p className="text-sm text-muted-foreground">Un montant plus petit enregistre un paiement partiel.</p>
+    </>
+  );
+}
+
+const DEPOSITS = [20, 30, 40, 50, 60, 70, 80, 100];
+const BALANCES = [0, 7, 14, 21, 30, 45, 60];
+const REFUNDS = [1, 3, 7, 14, 21, 30, 45, 60, 90];
+const daysBefore = (n: number) => `${plural(n, "jour")} avant`;
+
+function TermsFields({ value: t, onChange }: { value: Terms; onChange: (t: Terms) => void }) {
+  return (
+    <>
+      <Field className={t.acompte >= 100 ? "col-span-2" : undefined}>
+        <FieldLabel htmlFor="acompte">À la réservation</FieldLabel>
+        <NativeSelect id="acompte" value={t.acompte} onChange={(e) => onChange({ ...t, acompte: +e.target.value })}>
+          {DEPOSITS.map((n) => <option key={n} value={n}>{n} % des nuits</option>)}
+        </NativeSelect>
+      </Field>
+      {t.acompte < 100 && (
+        <Field>
+          <FieldLabel htmlFor="solde">Solde</FieldLabel>
+          <NativeSelect id="solde" value={t.solde} onChange={(e) => onChange({ ...t, solde: +e.target.value })}>
+            {BALANCES.map((n) => <option key={n} value={n}>{n ? daysBefore(n) : "À l'arrivée"}</option>)}
+          </NativeSelect>
+        </Field>
+      )}
+      <Field className="col-span-2">
+        <FieldLabel htmlFor="gratuite">Annulation gratuite</FieldLabel>
+        <NativeSelect id="gratuite" value={t.gratuite ?? "jamais"} onChange={(e) => onChange({ ...t, gratuite: e.target.value === "jamais" ? null : +e.target.value })}>
+          <option value="jamais">Jamais</option>
+          {REFUNDS.map((n) => <option key={n} value={n}>Jusqu'à {daysBefore(n)}</option>)}
+        </NativeSelect>
+      </Field>
+    </>
+  );
+}
+
+const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+
+function SeasonForm({ season, close }: { season?: Season } & Close) {
+  const { seasons, commit } = useCaisse();
+  const rest = Boolean(season && !season.mois);
+  const [nom, setNom] = useState(season?.nom ?? "");
+  const [from, setFrom] = useState(season?.mois?.[0] ?? 5);
+  const [to, setTo] = useState(season?.mois?.[1] ?? 6);
+  const [termes, setTermes] = useState(season?.termes ?? seasons[seasons.length - 1].termes);
+  const clash = !rest && seasons.find((s) => s.id !== season?.id && s.mois && s.mois[0] <= to && from <= s.mois[1]);
+  const error = rest ? "" : from > to ? "Le dernier mois doit suivre le premier." : clash ? `Ces mois sont déjà dans « ${clash.nom} ».` : "";
+
+  function save(e: FormEvent) {
+    e.preventDefault();
+    if (error || !nom.trim()) return;
+    const next: Season = { id: season?.id ?? `s${Date.now()}`, nom: nom.trim(), ...(!rest && { mois: [from, to] as [number, number] }), termes };
+    commit("Conditions enregistrées", { seasons: season ? seasons.map((s) => (s.id === season.id ? next : s)) : [next, ...seasons] });
+    close();
+  }
+
+  return (
+    <>
+      <SheetHeader><SheetTitle>{season?.nom ?? "Nouvelle saison"}</SheetTitle><SheetDescription>Pour les prochaines réservations.</SheetDescription></SheetHeader>
+      <form className="grid grid-cols-2 gap-4" onSubmit={save}>
+        {!rest && (
+          <>
+            <Field className="col-span-2"><FieldLabel htmlFor="saison">Nom</FieldLabel><Input id="saison" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="off" /></Field>
+            {([["de", "Premier mois", from, setFrom], ["a", "Dernier mois", to, setTo]] as const).map(([id, label, value, set]) => (
+              <Field key={id}>
+                <FieldLabel htmlFor={id}>{label}</FieldLabel>
+                <NativeSelect id={id} value={value} onChange={(e) => set(+e.target.value)}>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</NativeSelect>
+              </Field>
+            ))}
+            <FieldError className="col-span-2">{error}</FieldError>
+          </>
+        )}
+        <TermsFields value={termes} onChange={setTermes} />
+        <Button type="submit" className="col-span-2" disabled={Boolean(error) || !nom.trim()}>Enregistrer</Button>
+        {season && !rest && <Button variant="ghost" className="col-span-2" onClick={() => { commit("Saison supprimée", { seasons: seasons.filter((s) => s.id !== season.id) }); close(); }}>Supprimer la saison</Button>}
+      </form>
     </>
   );
 }

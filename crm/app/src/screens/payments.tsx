@@ -4,11 +4,11 @@ import { DueActions, dueDetail } from "@/components/due-actions";
 import { Details, PageHeader, Row, Rows, TextLink } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Dispute } from "@/data";
 import { dayMonth, eur } from "@/lib/format";
-import { canAnswer, claims, proofs, REASONS, TERMS } from "@/payments";
+import { canAnswer, claims, proofs, depositText, REASONS, refundText } from "@/payments";
 import { useSheet } from "@/sheets";
 import { bill, roomOf, useCaisse } from "@/store";
 
@@ -53,7 +53,8 @@ type View = "late" | "next" | "online";
 const VIEWS: Record<View, string> = { late: "En retard", next: "À venir", online: "Plateformes" };
 
 export function Payments() {
-  const { allStays, disputes, client, article } = useCaisse();
+  const { allStays, disputes, seasons, client, article } = useCaisse();
+  const open = useSheet();
   const [view, setView] = useState<View>("late");
   const all = allStays.flatMap((s) => claims(s, bill(s, article)).map((d) => ({ s, d }))).sort((a, b) => a.d.date.localeCompare(b.d.date));
   const lists: Record<View, typeof all> = {
@@ -91,13 +92,14 @@ export function Payments() {
         ) : <p className="text-muted-foreground">Rien pour l'instant.</p>}
       </Card>
       <Card>
-        <CardHeader><CardTitle>Conditions en réservation directe</CardTitle><CardDescription className="whitespace-nowrap">À valider</CardDescription></CardHeader>
-        <Details items={[
-          ["Acompte", `${TERMS.deposit * 100} % des nuits à la réservation`],
-          ["Solde", `${TERMS.balance} jours avant l'arrivée`],
-          ["Annulation", `Gratuite jusqu'à ${TERMS.free + 1} jours avant\nAcompte gardé de ${TERMS.free} à ${TERMS.full + 1} jours avant\nNuits dues à partir de ${TERMS.full} jours avant`],
-          ["Extras", "Au départ, par carte"],
-        ]} />
+        <CardHeader className="flex-wrap items-center"><CardTitle>Conditions en réservation directe</CardTitle><Button variant="outline" onClick={() => open({ kind: "season" })}>Ajouter une saison</Button></CardHeader>
+        <Rows>
+          {seasons.map((x) => (
+            <Row key={x.id} title={x.nom} detail={<>{depositText(x.termes)}<br />{refundText(x.termes)}</>}>
+              <Button variant="outline" aria-label={`Modifier : ${x.nom}`} onClick={() => open({ kind: "season", season: x })}>Modifier</Button>
+            </Row>
+          ))}
+        </Rows>
       </Card>
     </>
   );

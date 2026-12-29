@@ -18,4 +18,4 @@ npm run build    # vérifie les types et régénère ../caisse-oumede.html
 ```
 
 Les clients, les séjours, les prix et le catalogue sont dans `app/src/data.ts`.
-Les conditions de paiement (acompte, solde, annulation) sont dans `TERMS`, en haut de `app/src/payments.ts`.
+Les conditions de paiement de départ, par saison, sont dans `SEASONS` (`app/src/data.ts`) et se changent dans l'écran « Paiements ».

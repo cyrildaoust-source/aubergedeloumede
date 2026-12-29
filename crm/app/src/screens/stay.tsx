@@ -4,6 +4,7 @@ import { Allergy } from "@/components/allergy";
 import { Facts, PageHeader } from "@/components/page";
 import { CATEGORY_PICTO, Picto } from "@/components/picto";
 import { RoomPhoto } from "@/components/room-photo";
+import { PaymentPlan, Proofs } from "@/components/stay-payments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,13 +38,15 @@ function Bill({ stay }: { stay: Stay }) {
       <p className="mb-4 hidden print:block">Auberge de l'Oumède, 1035 chemin de l'Oumède, 83350 Ramatuelle<br />{client(stay.cl).nom}, {range(stay.du, stay.au)}, référence {stay.ref}</p>
       <Table>
         <TableBody>
+          {stay.annule ? line("annulation", "Frais d'annulation", `Le ${dayMonth(stay.annule.date)}`, eur(b.total)) : <>
           {line("nuits", room.nom, `${plural(n, "nuit")} × ${eur(room.prix)}`, eur(b.rooms))}
           {line("taxe", "Taxe de séjour", `${plural(stay.ad, "adulte")} × ${plural(n, "nuit")} × ${eur(CITY_TAX)}`, eur(b.tax))}
           {extras.map((l) => line(l.id, l.label, `${l.q} × ${eur(l.prix)}`, l.amount ? eur(l.amount) : "Offert"))}
+          </>}
         </TableBody>
         <TableFooter>
           <TableRow className="border-0 font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{eur(b.total)}</TableCell></TableRow>
-          {stay.pay.map((p, i) => <TableRow key={i} className="border-0 text-muted-foreground"><TableCell className="py-1">{p.label}</TableCell><TableCell className="py-1 text-right whitespace-nowrap">−{"\u00a0"}{eur(p.amount)}</TableCell></TableRow>)}
+          {stay.pay.map((p, i) => <TableRow key={i} className="border-0 text-muted-foreground"><TableCell className="py-1">{p.label}</TableCell><TableCell className="py-1 text-right whitespace-nowrap">{p.amount < 0 ? "+" : "−"}{"\u00a0"}{eur(Math.abs(p.amount))}</TableCell></TableRow>)}
           <TableRow className={cn("border-0 text-lg font-semibold", overdue && "text-destructive")}>
             <TableCell>{overdue ? "Paiement en retard" : b.due ? "Reste à payer" : "Tout est réglé"}</TableCell>
             <TableCell className="text-right whitespace-nowrap">{eur(b.due)}</TableCell>
@@ -60,7 +63,7 @@ function Journey({ stay }: { stay: Stay }) {
   return (
     <Card>
       <CardHeader className="mb-2"><CardTitle>Suivi</CardTitle></CardHeader>
-      <ol className="grid gap-x-10 md:grid-cols-2">
+      <ol className="grid gap-x-10 md:max-xl:grid-cols-2">
         {STEPS.map((step) => {
           const date = step.date(stay), key = `${stay.id}:${step.id}`, today = date === TODAY;
           const past = date < TODAY || Boolean(done[key]);
@@ -121,7 +124,7 @@ export function StayScreen({ stay: s }: { stay: Stay }) {
               <ul className="grid gap-1.5 text-base">{know.map((k) => <li key={k}>{k}</li>)}</ul>
             </Card>
           )}
-          {!gone && (
+          {!gone && !s.annule && (
             <section aria-label="Ajouter à la note" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(Object.keys(CATEGORIES) as Category[]).map((k) => (
                 <button key={k} type="button" onClick={() => open({ kind: "add", stay: s, category: k })} className="relative grid min-h-28 content-center justify-items-center gap-2 rounded-xl bg-card p-3 font-medium hover:bg-accent focus-visible:outline-2">
@@ -130,10 +133,15 @@ export function StayScreen({ stay: s }: { stay: Stay }) {
               ))}
             </section>
           )}
+          {!s.annule && <div className="max-xl:hidden"><Journey stay={s} /></div>}
         </div>
-        <Bill stay={s} />
+        <div className="grid gap-4">
+          <Bill stay={s} />
+          <PaymentPlan stay={s} />
+          <Proofs stay={s} />
+          {!s.annule && <div className="xl:hidden"><Journey stay={s} /></div>}
+        </div>
       </div>
-      <Journey stay={s} />
     </>
   );
 }

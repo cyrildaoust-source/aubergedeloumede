@@ -10,14 +10,17 @@ import { Input, Textarea } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CATEGORIES, CITY_TAX, NOW, ROOMS, TODAY, type Category, type Client, type Request, type Stay } from "@/data";
-import { addDays, eur, nightsBetween, plural, range } from "@/lib/format";
+import { CATEGORIES, CITY_TAX, NOW, ROOMS, TODAY, type Category, type Client, type Dispute, type Request, type Stay } from "@/data";
+import { cancellation, cashLimit, cashPaid, caseFile, depositOf, singlePayment, TERMS, type CancelBy } from "@/payments";
+import { addDays, dayMonth, eur, nightsBetween, plural, range } from "@/lib/format";
 import { bill, isFree, isGone, roomOf, useCaisse } from "@/store";
 
 type Open =
   | { kind: "booking"; room?: string; du?: string; request?: Request }
   | { kind: "add"; stay: Stay; category: Category }
-  | { kind: "pay"; stay: Stay }
+  | { kind: "pay"; stay: Stay; amount?: number }
+  | { kind: "cancel"; stay: Stay }
+  | { kind: "case"; stay: Stay; dispute?: Dispute }
   | { kind: "times"; stay: Stay }
   | { kind: "note"; client: Client }
   | { kind: "article"; category: Category };
@@ -37,6 +40,8 @@ export function SheetProvider({ children }: { children: ReactNode }) {
           {sheet?.kind === "booking" && <Booking {...sheet} close={close} />}
           {sheet?.kind === "add" && <AddToBill {...sheet} close={close} />}
           {sheet?.kind === "pay" && <Pay {...sheet} close={close} />}
+          {sheet?.kind === "cancel" && <Cancel {...sheet} close={close} />}
+          {sheet?.kind === "case" && <CaseFile {...sheet} />}
           {sheet?.kind === "times" && <Times {...sheet} close={close} />}
           {sheet?.kind === "note" && <Note {...sheet} close={close} />}
           {sheet?.kind === "article" && <NewArticle {...sheet} close={close} />}
@@ -66,7 +71,7 @@ const Sum = ({ label, value, strong }: { label: string; value: string; strong?: 
 );
 
 function Booking({ room, du: day, request, close }: { room?: string; du?: string; request?: Request } & Close) {
-  const { stays, clients, client, commit, withRequest, article } = useCaisse();
+  const { stays, allStays, clients, client, commit, withRequest, article } = useCaisse();
   const firstDay = request?.du ?? day ?? TODAY;
   const lastDay = request?.au ?? addDays(firstDay, 2);
   const [nom, setNom] = useState(request?.nom ?? "");
@@ -91,6 +96,7 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
   const breakfast = article("pdj").prix;
   const rooms = Math.max(0, n) * r.prix, tax = ad * Math.max(0, n) * CITY_TAX, breakfasts = pdj ? (ad + enf) * Math.max(0, n) * breakfast : 0;
   const total = rooms + tax + breakfasts;
+  const single = singlePayment(TODAY, du), first = single ? rooms + tax : depositOf(rooms);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -98,11 +104,12 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
     setMissing(!name);
     if (!name) return document.getElementById("nom")?.focus();
     const known = clients.find((c) => c.nom.toLowerCase() === name.toLowerCase());
-    const id = Math.max(...stays.map((s) => s.id)) + 1;
+    const id = Math.max(...allStays.map((s) => s.id)) + 1;
     const guest: Client = known ?? { id: `n${id}`, nom: name, email, tel, langue: request?.langue, notes: request?.msg, sejours: 1, total: 0, prefs: [], refus: [], acc: [] };
     commit(request ? `Séjour proposé à ${name}` : "Réservation créée", {
-      stays: [...stays, {
-        id, cl: guest.id, room: roomId, du, au, src, ref: `OUM-2026-${String(100 + id).padStart(4, "0")}`, ad, enf, pdj, pay: [],
+      allStays: [...allStays, {
+        id, cl: guest.id, room: roomId, du, au, src, ref: `OUM-2026-${String(100 + id).padStart(4, "0")}`, ad, enf, pdj, pay: [], cree: TODAY,
+        liens: deposit ? { [single ? "nuits" : "acompte"]: { envoye: TODAY } } : {},
         lignes: pdj ? Array.from({ length: n }, (_, i) => ({ id: "pdj", q: ad + enf, d: addDays(du, i + 1).slice(5).split("-").reverse().join("/") })) : [],
       }],
       clients: known ? clients : [...clients, guest],
@@ -144,13 +151,14 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
           </NativeSelect>
         </Field>
         <label className="col-span-2 flex min-h-11 items-center gap-3"><Checkbox checked={pdj} onCheckedChange={(v) => setPdj(v === true)} />Petit-déjeuner, {eur(breakfast)} par personne et par jour</label>
-        <label className="col-span-2 -mt-3 flex min-h-11 items-center gap-3"><Checkbox checked={deposit} onCheckedChange={(v) => setDeposit(v === true)} />Demander un acompte de 30 %</label>
+        <label className="col-span-2 -mt-3 flex min-h-11 items-center gap-3"><Checkbox checked={deposit} onCheckedChange={(v) => setDeposit(v === true)} />{single ? "Envoyer le lien de paiement des nuits" : `Envoyer le lien d'acompte, ${TERMS.deposit * 100} % des nuits`}</label>
         <dl className="col-span-2 grid gap-1 border-t pt-4">
           <Sum label={`${r.nom}, ${plural(Math.max(0, n), "nuit")}`} value={eur(rooms)} />
           <Sum label="Taxe de séjour" value={eur(tax)} />
           {pdj && <Sum label="Petit-déjeuner" value={eur(breakfasts)} />}
           <Sum label="Total" value={eur(total)} strong />
-          {deposit && <Sum label="Acompte" value={eur(Math.round(total * 0.3))} />}
+          {deposit && <Sum label={single ? "À payer maintenant" : "Acompte à payer maintenant"} value={eur(first)} />}
+          {!single && <Sum label={`Solde des nuits, le ${dayMonth(addDays(du, -TERMS.balance))}`} value={eur(rooms + tax - depositOf(rooms))} />}
         </dl>
         <Button type="submit" className="col-span-2" disabled={n <= 0 || Boolean(clash)}>{request ? "Proposer ce séjour" : "Créer la réservation"}</Button>
       </form>
@@ -189,18 +197,24 @@ function AddToBill({ stay, category, close }: { stay: Stay; category: Category }
 
 const METHODS = ["Carte", "Lien de paiement", "Espèces", "Virement"];
 
-function Pay({ stay, close }: { stay: Stay } & Close) {
-  const { client, commit, withStay, article } = useCaisse();
+function Pay({ stay, amount: asked, close }: { stay: Stay; amount?: number } & Close) {
+  const { client, commit, withStay, withDone, article } = useCaisse();
   const { due } = bill(stay, article);
-  const [amount, setAmount] = useState(String(due).replace(".", ","));
-  const [error, setError] = useState(false);
+  const [amount, setAmount] = useState(String(asked ?? due).replace(".", ","));
+  const [error, setError] = useState("");
+  const guest = client(stay.cl), limit = cashLimit(guest);
 
   function pay(method: string) {
     const received = Math.min(due, Number(amount.replace(/\s/g, "").replace(",", ".")));
-    setError(!(received > 0));
-    if (!(received > 0)) return document.getElementById("montant")?.focus();
+    const problem = !(received > 0) ? "Indiquez le montant reçu."
+      : method === "Espèces" && cashPaid(stay) + received > limit ? `Les espèces sont limitées par la loi à ${eur(limit)} pour ce client. Prenez le reste par carte ou virement.` : "";
+    setError(problem);
+    if (problem) return document.getElementById("montant")?.focus();
     const label = `${received < due ? "Paiement partiel" : "Solde"}, ${method.toLowerCase()}`;
-    commit(`${eur(received)} enregistrés`, withStay(stay.id, { pay: [...stay.pay, { label, amount: received }] }));
+    commit(`${eur(received)} enregistrés`, {
+      ...withStay(stay.id, { pay: [...stay.pay, { label, amount: received, d: TODAY, auth: method === "Carte" || method === "Lien de paiement" }], ...(method === "Lien de paiement" && { conditions: stay.conditions ?? TODAY }) }),
+      ...(isGone(stay) && received >= due && withDone(`regle:${stay.id}`)),
+    });
     close();
   }
 
@@ -208,17 +222,79 @@ function Pay({ stay, close }: { stay: Stay } & Close) {
     <>
       <SheetHeader>
         <SheetTitle>{isGone(stay) ? "Enregistrer un paiement" : "Encaisser"}</SheetTitle>
-        <SheetDescription>{client(stay.cl).nom}, reste {eur(due)}</SheetDescription>
+        <SheetDescription>{guest.nom}, reste {eur(due)}</SheetDescription>
       </SheetHeader>
       <Field>
         <FieldLabel htmlFor="montant">Montant reçu, en euros</FieldLabel>
-        <Input id="montant" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={error} autoComplete="off" className="tabular-nums" />
-        <FieldError>{error && "Indiquez le montant reçu."}</FieldError>
+        <Input id="montant" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={Boolean(error)} autoComplete="off" className="tabular-nums" />
+        <FieldError>{error}</FieldError>
       </Field>
       <div className="grid gap-2" role="group" aria-label="Moyen de paiement">
         {METHODS.map((m) => <Button key={m} variant="outline" className="h-12" onClick={() => pay(m)}>{m}</Button>)}
       </div>
       <p className="text-sm text-muted-foreground">Un montant plus petit enregistre un paiement partiel.</p>
+    </>
+  );
+}
+
+const CANCEL_BY: Record<CancelBy, string> = { client: "Le client", absent: "Non venu", auberge: "L'Auberge" };
+
+function Cancel({ stay, close }: { stay: Stay } & Close) {
+  const { client, commit, withStay, article } = useCaisse();
+  const b = bill(stay, article);
+  // Un client n'est « non venu » qu'à partir du jour d'arrivée.
+  const choices = (Object.keys(CANCEL_BY) as CancelBy[]).filter((k) => k !== "absent" || stay.du <= TODAY);
+  const [by, setBy] = useState<CancelBy>("client");
+  const c = cancellation(stay, b, by);
+
+  function confirm() {
+    commit(by === "absent" ? "Absence enregistrée" : "Séjour annulé", withStay(stay.id, {
+      annule: { date: TODAY, par: by, du: c.owed, verse: c.compensation },
+      pay: c.refund ? [...stay.pay, { label: "Remboursement", amount: -c.refund, d: TODAY }] : stay.pay,
+    }));
+    close();
+  }
+
+  return (
+    <>
+      <SheetHeader>
+        <SheetTitle>Annuler le séjour</SheetTitle>
+        <SheetDescription>{client(stay.cl).nom}, {roomOf(stay.room).nom}, {range(stay.du, stay.au)}</SheetDescription>
+      </SheetHeader>
+      <Field>
+        <span id="qui" className="text-sm font-medium">Qui annule ?</span>
+        <ToggleGroup type="single" value={by} onValueChange={(v) => v && setBy(v as CancelBy)} aria-labelledby="qui">
+          {choices.map((k) => <ToggleGroupItem key={k} value={k}>{CANCEL_BY[k]}</ToggleGroupItem>)}
+        </ToggleGroup>
+      </Field>
+      <dl className="grid gap-1 border-t pt-4" aria-live="polite">
+        <Sum label="Déjà payé" value={eur(b.paid)} />
+        {by !== "auberge" && <Sum label="Frais d'annulation" value={eur(c.owed)} />}
+        <Sum label="À rembourser" value={eur(c.refund)} strong={c.refund > 0} />
+        {c.left > 0 && <Sum label="Reste à réclamer" value={eur(c.left)} strong />}
+        {c.compensation > 0 && <Sum label="Indemnité à verser au client" value={eur(c.compensation)} strong />}
+      </dl>
+      {by !== "auberge" && c.owed > 0 && <p className="text-sm text-muted-foreground">Si la chambre est relouée, remboursez les nuits relouées.</p>}
+      <Button onClick={confirm}>{by === "absent" ? "Enregistrer l'absence" : "Annuler le séjour"}</Button>
+    </>
+  );
+}
+
+function CaseFile({ stay, dispute }: { stay: Stay; dispute?: Dispute }) {
+  const { client, article } = useCaisse();
+  const [copied, setCopied] = useState(false);
+  const text = caseFile(stay, client(stay.cl), bill(stay, article), dispute);
+  async function copy() {
+    const area = document.getElementById("dossier") as HTMLTextAreaElement;
+    area.select();
+    try { await navigator.clipboard.writeText(text); setCopied(true); }
+    catch { setCopied(document.execCommand("copy")); }
+  }
+  return (
+    <>
+      <SheetHeader><SheetTitle>Dossier de preuves</SheetTitle><SheetDescription>{client(stay.cl).nom}</SheetDescription></SheetHeader>
+      <Textarea id="dossier" aria-label="Dossier de preuves" readOnly value={text} className="min-h-96" />
+      <Button onClick={copy}>{copied ? "Copié" : "Copier"}</Button>
     </>
   );
 }

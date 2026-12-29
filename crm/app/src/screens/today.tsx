@@ -8,9 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { CHECKS, OFFERS, ROOMS, TODAY, type Stay } from "@/data";
-import { addDays, eur, plural } from "@/lib/format";
+import { addDays, dayMonth, eur, plural } from "@/lib/format";
 import { arrive, leave } from "@/lib/movements";
 import { cn } from "@/lib/utils";
+import { claims } from "@/payments";
 import { useSheet } from "@/sheets";
 import { bill, isGone, isReady, roomOf, useCaisse } from "@/store";
 
@@ -63,8 +64,8 @@ function RoomTile({ id }: { id: string }) {
   const h = rooms[id], ready = isReady(h), count = CHECKS.filter(([k]) => h[k]).length;
   const s = stays.find((x) => x.room === id && x.du <= TODAY && x.au > TODAY);
   return (
-    <a href="#chambres" className={cn("grid min-h-28 content-between gap-3 rounded-lg p-4 focus-visible:outline-2", ready ? "bg-success-soft" : "bg-card hover:bg-accent")}>
-      <span><span className="block leading-tight font-semibold">{roomOf(id).nom}</span><span className="block truncate text-muted-foreground">{s ? client(s.cl).nom : "Libre"}</span></span>
+    <a href="#chambres" className={cn("grid min-h-28 min-w-0 content-between gap-3 rounded-lg p-4 last:col-span-2 focus-visible:outline-2", ready ? "bg-success-soft" : "bg-card hover:bg-accent")}>
+      <span className="min-w-0"><span className="block leading-tight font-semibold">{roomOf(id).nom}</span><span className="block truncate text-muted-foreground">{s ? client(s.cl).nom : "Libre"}</span></span>
       {ready ? <span className="flex items-center gap-1.5 font-medium text-success"><CheckIcon aria-hidden className="size-4" />Prête</span>
         : <span className="grid gap-1.5"><span className="font-medium">À faire</span><span aria-label={`${count} sur 3`} className="flex gap-1">{CHECKS.map(([k]) => <i key={k} className={cn("h-1.5 flex-1 rounded-full", h[k] ? "bg-primary" : "bg-border")} />)}</span></span>}
     </a>
@@ -73,7 +74,7 @@ function RoomTile({ id }: { id: string }) {
 
 export function Today() {
   const store = useCaisse();
-  const { stays, client, rooms, requests, done, article, commit, withDone, withClient, withLine } = store;
+  const { stays, client, rooms, requests, done, article, commit, withDone, withClient, withLine, disputes, stay } = store;
   const open = useSheet();
 
   const time = (s: Stay) => (s.au === TODAY ? s.parti ?? s.depart ?? "11:00" : s.reelle ?? s.prevue ?? "16:00");
@@ -84,7 +85,13 @@ export function Today() {
   const mark = (key: string, message: string) => ({ done: Boolean(done[key]), onClick: () => commit(message, withDone(key)) });
 
   const tasks: Task[] = [
-    ...stays.filter((s) => s.au < TODAY && (bill(s, article).due > 0 || s.pay.some((p) => p.label.startsWith("Solde")))).map((s): Task => {
+    ...disputes.filter((d) => d.status === "open").map((d): Task => ({ key: `litige${d.id}`, title: `Répondre au litige de ${client(stay(d.stay)!.cl).nom}`, note: `Avant le ${dayMonth(d.limite)}`, urgent: true, href: "#paiements" })),
+    // Arrivées d'aujourd'hui et de demain dont les nuits auraient déjà dû être payées.
+    ...stays.filter((s) => s.du >= TODAY && s.du <= addDays(TODAY, 1)).flatMap((s) => claims(s, bill(s, article)).filter((d) => d.state === "late").map((d): Task => ({
+      key: `arrivee${s.id}${d.kind}`, title: `Nuits à encaisser, ${client(s.cl).nom}`, note: eur(d.left), urgent: true,
+      ...(s.du === TODAY ? { onClick: () => open({ kind: "pay", stay: s, amount: d.left }) } : { href: `#sejour-${s.id}` }),
+    }))),
+    ...stays.filter((s) => s.au < TODAY && (bill(s, article).due > 0 || done[`regle:${s.id}`])).map((s): Task => {
       const { due } = bill(s, article);
       return { key: `retard${s.id}`, title: `Paiement en retard, ${client(s.cl).nom}`, note: eur(due), urgent: due > 0, done: !due, onClick: () => open({ kind: "pay", stay: s }) };
     }),
@@ -93,7 +100,7 @@ export function Today() {
     ...stays.filter((s) => s.au === TODAY).map((s): Task => ({ key: `avis${s.id}`, title: `Demander un avis à ${client(s.cl).nom}`, ...mark(`${s.id}:avis`, "Avis demandé") })),
     ...stays.filter((s) => s.au === addDays(TODAY, 1)).map((s): Task => ({ key: `carte${s.id}`, title: `Déposer la carte, ${roomOf(s.room).nom}`, note: "Ce soir", ...mark(`${s.id}:carte`, "Carte déposée") })),
   ];
-  const offers = OFFERS.map((o) => ({ ...o, s: stays.find((x) => x.id === o.stay)! })).filter((o) => !isGone(o.s) && !done[`offre:${o.id}`]);
+  const offers = OFFERS.map((o) => ({ ...o, s: stay(o.stay)! })).filter((o) => !isGone(o.s) && !done[`offre:${o.id}`]);
 
   return (
     <>
@@ -102,11 +109,12 @@ export function Today() {
       </PageHeader>
       {tonight.map((s) => <Allergy key={s.id} client={client(s.cl)} room={roomOf(s.room).nom} />)}
       <div className="grid gap-4 md:grid-cols-3">{movements.map((s) => <Movement key={s.id} stay={s} />)}</div>
-      <div className={cn("grid gap-4", offers.length > 0 && "xl:grid-cols-2")}>
+      <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader className="mb-1"><CardTitle>À faire</CardTitle></CardHeader>
           <ul>{tasks.map((t) => <TaskRow key={t.key} task={t} />)}</ul>
         </Card>
+        <div className="grid content-start gap-4">
         {offers.length > 0 && (
           <Card>
             <CardHeader className="mb-1"><CardTitle>À proposer</CardTitle></CardHeader>
@@ -124,8 +132,9 @@ export function Today() {
             </ul>
           </Card>
         )}
+          <section aria-label="Chambres" className="grid grid-cols-2 gap-3 sm:grid-cols-4">{ROOMS.map((r) => <RoomTile key={r.id} id={r.id} />)}</section>
+        </div>
       </div>
-      <section aria-label="Chambres" className="grid grid-cols-2 gap-3 md:grid-cols-7">{ROOMS.map((r) => <RoomTile key={r.id} id={r.id} />)}</section>
     </>
   );
 }

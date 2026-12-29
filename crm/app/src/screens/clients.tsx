@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PAST_STAYS, SOURCES, type Client } from "@/data";
 import { eur, plural, range } from "@/lib/format";
 import { useSheet } from "@/sheets";
-import { bill, nights, roomOf, useCaisse } from "@/store";
+import { bill, nights, roomOf, stayStatus, useCaisse } from "@/store";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -53,9 +53,9 @@ export function Clients() {
 }
 
 export function ClientScreen({ client: c }: { client: Client }) {
-  const { stays, article } = useCaisse();
+  const { allStays, article } = useCaisse();
   const open = useSheet();
-  const own = stays.filter((s) => s.cl === c.id), past = PAST_STAYS[c.id] ?? [];
+  const own = allStays.filter((s) => s.cl === c.id), past = PAST_STAYS[c.id] ?? [];
   return (
     <>
       <PageHeader title={c.nom} back={["#clients", "Retour aux clients"]}>
@@ -79,7 +79,7 @@ export function ClientScreen({ client: c }: { client: Client }) {
       <Card>
         <CardHeader><CardTitle>Séjours</CardTitle></CardHeader>
         <Rows>
-          {own.map((s) => <Row key={s.id} title={<TextLink href={`#sejour-${s.id}`}>{roomOf(s.room).nom}, {range(s.du, s.au)}</TextLink>} detail={`${plural(nights(s), "nuit")}, ${SOURCES[s.src]}`}><span className="tabular-nums">{eur(bill(s, article).total)}</span></Row>)}
+          {own.map((s) => <Row key={s.id} title={<TextLink href={`#sejour-${s.id}`}>{roomOf(s.room).nom}, {range(s.du, s.au)}</TextLink>} detail={`${plural(nights(s), "nuit")}, ${SOURCES[s.src]}${s.annule ? `, ${stayStatus(s).label.toLowerCase()}` : ""}`}><span className="tabular-nums">{eur(bill(s, article).total)}</span></Row>)}
           {past.map((p) => <Row key={p.mois} title={`${p.room}, ${p.mois.toLowerCase()}`} detail={plural(p.nuits, "nuit")}><span className="tabular-nums">{eur(p.total)}</span></Row>)}
         </Rows>
       </Card>

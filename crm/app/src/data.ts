@@ -9,10 +9,21 @@ export type Client = {
   avec?: string; pays?: string; langue?: string; email?: string; tel?: string; occasion?: string; notes?: string; allergie?: string;
 };
 export type Line = { id: string; q: number; d: string };
-export type Payment = { label: string; amount: number };
+/** `auth` : validé par le client, avec 3D Secure ou son code. `plateforme` : encaissé par Booking.com ou Airbnb. */
+export type Payment = { label: string; amount: number; d?: string; auth?: boolean; plateforme?: boolean };
+export type LinkKind = "acompte" | "solde" | "nuits";
+export type Cancelled = { date: string; par: "client" | "absent" | "auberge"; du: number; verse: number };
+export type Dispute = {
+  id: number; stay: number; amount: number; motif: "fraude" | "annulation" | "service"; reseau: string; recu: string; limite: string;
+  status: "open" | "sent" | "won" | "lost" | "refunded";
+};
 export type Stay = {
   id: number; cl: string; room: string; du: string; au: string; src: Source; ref: string; ad: number; enf: number; pdj: boolean;
   lignes: Line[]; pay: Payment[]; prevue?: string; reelle?: string; depart?: string; parti?: string;
+  /** Jour de la réservation, puis jour d'envoi de chaque lien de paiement et de sa relance. */
+  cree?: string; liens?: Partial<Record<LinkKind, { envoye: string; relance?: string }>>;
+  /** Preuves datées : conditions acceptées, pièce d'identité vérifiée, note signée. */
+  conditions?: string; piece?: string; signe?: string; annule?: Cancelled;
 };
 export type Check = "draps" | "serv" | "mini";
 export type Housekeeping = Record<Check, boolean> & { note: string; times?: Partial<Record<Check, string>> };
@@ -79,7 +90,7 @@ const KNOWN: Client[] = [
   { id: "dubois", nom: "Claire Dubois", pays: "Belgique", langue: "Français", email: "claire.dubois@exemple.be", tel: "+32 470 12 34 56", sejours: 2, total: 2210, prefs: ["Thé vert au petit-déjeuner", "Ménage en fin de matinée"], notes: "Écrit un livre, cherche le calme.", refus: [], acc: ["Sortie bateau demain matin"] }
 ];
 
-const PASSING = ["Nguyen", "Peeters", "Bernard", "Jan de Vries", "Garcia", "Morel", "Hansen", "Laurent", "Isabelle Moreau", "Anna Schmidt"];
+const PASSING = ["Nguyen", "Peeters", "Bernard", "Jan de Vries", "Garcia", "Morel", "Hansen", "Laurent", "Isabelle Moreau", "Anna Schmidt", "Paul Durand"];
 export const CLIENTS: Client[] = [
   ...KNOWN,
   ...PASSING.map((nom) => ({ id: nom.toLowerCase().replace(/[^a-z]/g, ""), nom, sejours: 1, total: 0, prefs: [], refus: [], acc: [] })),
@@ -92,10 +103,11 @@ export const PAST_STAYS: Record<string, { mois: string; room: string; nuits: num
 };
 
 const RAW: (Omit<Stay, "lignes" | "ref"> & { lignes: [string, number, string][] })[] = [
-  { id: 1, cl: "martin", room: "c1", du: "2026-07-16", au: "2026-07-20", src: "site", ad: 2, enf: 0, prevue: "16:30", depart: "11:00", pdj: false, lignes: [], pay: [{ label: "Acompte 30 % (lien de paiement)", amount: 216 }] },
+  { id: 1, cl: "martin", room: "c1", du: "2026-07-16", au: "2026-07-20", src: "site", ad: 2, enf: 0, prevue: "16:30", depart: "11:00", pdj: false, lignes: [], pay: [{ label: "Acompte 30 % (lien de paiement)", amount: 216, d: "2026-05-28" }],
+    cree: "2026-05-28", conditions: "2026-05-28", liens: { acompte: { envoye: "2026-05-28" }, solde: { envoye: "2026-07-02" } } },
   { id: 2, cl: "nguyen", room: "c1", du: "2026-07-11", au: "2026-07-15", src: "booking", ad: 2, enf: 0, prevue: "15:00", reelle: "15:20", depart: "10:30", pdj: true, lignes: [], pay: [{ label: "Prépayé sur Booking.com", amount: 733.2 }] },
   { id: 3, cl: "peeters", room: "c1", du: "2026-07-21", au: "2026-07-26", src: "booking", ad: 2, enf: 0, pdj: false, lignes: [], pay: [] },
-  { id: 4, cl: "bernard", room: "c2", du: "2026-07-10", au: "2026-07-15", src: "tel", ad: 2, enf: 0, prevue: "15:00", reelle: "15:30", depart: "10:40", pdj: true, lignes: [["pdj", 2, "11/07"], ["pdj", 2, "12/07"], ["pdj", 2, "13/07"], ["pdj", 2, "14/07"]], pay: [{ label: "Acompte 30 % (virement)", amount: 270 }] },
+  { id: 4, cl: "bernard", room: "c2", du: "2026-07-10", au: "2026-07-15", src: "tel", ad: 2, enf: 0, prevue: "15:00", reelle: "15:30", depart: "10:40", pdj: true, lignes: [["pdj", 2, "11/07"], ["pdj", 2, "12/07"], ["pdj", 2, "13/07"], ["pdj", 2, "14/07"]], pay: [{ label: "Acompte 30 % (virement)", amount: 270, d: "2026-05-22" }], cree: "2026-05-20", piece: "2026-07-10" },
   { id: 5, cl: "jandevries", room: "c2", du: "2026-07-18", au: "2026-07-22", src: "airbnb", ad: 2, enf: 0, prevue: "17:00", pdj: false, lignes: [], pay: [] },
   { id: 6, cl: "garcia", room: "c3", du: "2026-07-12", au: "2026-07-15", src: "booking", ad: 2, enf: 0, pdj: false, lignes: [], pay: [{ label: "Prépayé sur Booking.com", amount: 699.9 }] },
   { id: 7, cl: "rossi", room: "c3", du: "2026-07-16", au: "2026-07-23", src: "booking", ad: 2, enf: 1, prevue: "18:00", pdj: true, lignes: [], pay: [{ label: "Prépayé sur Booking.com", amount: 1610 }] },
@@ -103,22 +115,35 @@ const RAW: (Omit<Stay, "lignes" | "ref"> & { lignes: [string, number, string][] 
     lignes: [["pdj", 2, "13/07"], ["pdj", 2, "14/07"], ["pdj", 2, "15/07"], ["pdj", 2, "16/07"], ["degust", 2, "14/07"], ["rose", 1, "14/07"], ["eau", 3, "15/07"]], pay: [{ label: "Acompte (Booking.com)", amount: 462 }] },
   { id: 9, cl: "weber", room: "st", du: "2026-07-13", au: "2026-07-16", src: "booking", ad: 1, enf: 0, prevue: "15:00", reelle: "19:10", depart: "11:00", pdj: false,
     lignes: [["velo", 2, "14/07"], ["biere", 4, "14/07"], ["eau", 2, "15/07"], ["soda", 1, "15/07"]], pay: [{ label: "Nuits prépayées (Booking.com)", amount: 720 }] },
-  { id: 10, cl: "morel", room: "st", du: "2026-07-17", au: "2026-07-24", src: "site", ad: 2, enf: 0, pdj: false, lignes: [], pay: [] },
+  { id: 10, cl: "morel", room: "st", du: "2026-07-17", au: "2026-07-24", src: "site", ad: 2, enf: 0, pdj: false, lignes: [], pay: [], cree: "2026-07-10", liens: { nuits: { envoye: "2026-07-10" } } },
   { id: 11, cl: "dubois", room: "sj", du: "2026-07-10", au: "2026-07-17", src: "site", ad: 1, enf: 0, prevue: "16:00", reelle: "16:05", depart: "10:00", pdj: true,
-    lignes: [["pdj", 1, "11/07"], ["pdj", 1, "12/07"], ["pdj", 1, "13/07"], ["pdj", 1, "14/07"], ["pdj", 1, "15/07"], ["pdj", 1, "16/07"], ["bateau", 1, "17/07"]], pay: [{ label: "Acompte 30 % (virement)", amount: 609 }] },
+    lignes: [["pdj", 1, "11/07"], ["pdj", 1, "12/07"], ["pdj", 1, "13/07"], ["pdj", 1, "14/07"], ["pdj", 1, "15/07"], ["pdj", 1, "16/07"], ["bateau", 1, "17/07"]], pay: [{ label: "Acompte 30 % (virement)", amount: 609, d: "2026-04-14" }, { label: "Solde des nuits (lien de paiement)", amount: 1432.55, d: "2026-06-26" }],
+    cree: "2026-04-12", conditions: "2026-06-26", piece: "2026-07-10", liens: { solde: { envoye: "2026-06-26" } } },
   { id: 12, cl: "hansen", room: "sj", du: "2026-07-19", au: "2026-07-25", src: "airbnb", ad: 2, enf: 0, pdj: false, lignes: [], pay: [] },
   { id: 13, cl: "clarke", room: "so", du: "2026-07-14", au: "2026-07-21", src: "airbnb", ad: 2, enf: 1, prevue: "16:00", reelle: "17:30", depart: "10:00", pdj: true,
     lignes: [["pdj", 2, "15/07"], ["pdje", 1, "15/07"], ["pdj", 2, "16/07"], ["pdje", 1, "16/07"], ["lit", 1, "14/07"]], pay: [{ label: "Nuits payées sur Airbnb", amount: 2730 }] },
-  { id: 15, cl: "isabellemoreau", room: "so", du: "2026-08-03", au: "2026-08-10", src: "site", ad: 4, enf: 1, pdj: true, lignes: [], pay: [{ label: "Acompte 30 % (lien de paiement)", amount: 819 }] },
+  { id: 15, cl: "isabellemoreau", room: "so", du: "2026-08-03", au: "2026-08-10", src: "site", ad: 4, enf: 1, pdj: true, lignes: [], pay: [{ label: "Acompte 30 % (lien de paiement)", amount: 819, d: "2026-03-02" }],
+    cree: "2026-03-02", conditions: "2026-03-02", liens: { acompte: { envoye: "2026-03-02" } } },
+  { id: 17, cl: "pauldurand", room: "c3", du: "2026-06-28", au: "2026-07-03", src: "site", ad: 2, enf: 0, prevue: "17:00", reelle: "17:10", depart: "11:00", parti: "10:45", pdj: false, lignes: [["rose", 1, "29/06"]],
+    pay: [{ label: "Acompte 30 % (lien de paiement)", amount: 345, d: "2026-05-03" }, { label: "Solde des nuits (lien de paiement)", amount: 821.5, d: "2026-06-14" }, { label: "Extras, carte", amount: 32, d: "2026-07-03" }],
+    cree: "2026-05-03", conditions: "2026-05-03", piece: "2026-06-28", signe: "2026-07-03", liens: { acompte: { envoye: "2026-05-03" }, solde: { envoye: "2026-06-14" } } },
   { id: 16, cl: "annaschmidt", room: "c4", du: "2026-08-08", au: "2026-08-14", src: "booking", ad: 2, enf: 0, pdj: false, lignes: [], pay: [] },
-  { id: 14, cl: "laurent", room: "so", du: "2026-07-22", au: "2026-07-26", src: "tel", ad: 4, enf: 0, pdj: false, lignes: [], pay: [] }
+  { id: 14, cl: "laurent", room: "so", du: "2026-07-22", au: "2026-07-26", src: "tel", ad: 4, enf: 0, pdj: false, lignes: [], pay: [], cree: "2026-07-15", liens: { nuits: { envoye: "2026-07-15" } } }
 ];
 
 const AIRBNB_REFS: Record<number, string> = { 5: "HM0OQ8ZK4D", 12: "HMO0P2W9XA", 13: "HM8D0OJ3RT" };
 const refOf = (id: number, src: Source) =>
   src === "booking" ? `4${String(id * 7301).padStart(9, "0")}` : AIRBNB_REFS[id] ?? `OUM-2026-${String(100 + id).padStart(4, "0")}`;
 
-export const STAYS: Stay[] = RAW.map((s) => ({ ...s, ref: refOf(s.id, s.src), lignes: s.lignes.map(([id, q, d]) => ({ id, q, d })) }));
+const online = (src: Source) => src === "booking" || src === "airbnb";
+export const STAYS: Stay[] = RAW.map((s) => ({
+  ...s, ref: refOf(s.id, s.src), lignes: s.lignes.map(([id, q, d]) => ({ id, q, d })),
+  pay: s.pay.map((p) => ({ ...p, plateforme: online(s.src), auth: /lien|carte/.test(p.label) })),
+}));
+
+export const DISPUTES: Dispute[] = [
+  { id: 1, stay: 17, amount: 821.5, motif: "fraude", reseau: "Visa", recu: "2026-07-14", limite: "2026-07-28", status: "open" },
+];
 
 export const HOUSEKEEPING: Record<string, Housekeeping> = {
   c1: { draps: true, serv: true, mini: true, note: "Prête pour Julie Martin" },

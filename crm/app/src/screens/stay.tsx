@@ -1,5 +1,6 @@
 import { Allergy } from "@/components/allergy";
 import { Details, PageHeader, Row, Rows, TextLink } from "@/components/page";
+import { PaymentPlan, Proofs } from "@/components/stay-payments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,13 +28,15 @@ function Bill({ stay }: { stay: Stay }) {
       <p className="mb-4 hidden print:block">Auberge de l'Oumède, 1035 chemin de l'Oumède, 83350 Ramatuelle<br />{client(stay.cl).nom}, {range(stay.du, stay.au)}, référence {stay.ref}</p>
       <Table>
         <TableBody>
+          {stay.annule ? line("annulation", "Frais d'annulation", `Le ${dayMonth(stay.annule.date)}`, eur(b.total)) : <>
           {line("nuits", room.nom, `${plural(n, "nuit")} × ${eur(room.prix)}`, eur(b.rooms))}
           {line("taxe", "Taxe de séjour", `${plural(stay.ad, "adulte")} × ${plural(n, "nuit")} × ${eur(CITY_TAX)}`, eur(b.tax))}
           {b.lines.map((l, i) => line(String(i), l.label, `${l.q} × ${eur(l.prix)}, le ${l.d}`, eur(l.amount)))}
+          </>}
         </TableBody>
         <TableFooter>
           <TableRow className="border-0 font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{eur(b.total)}</TableCell></TableRow>
-          {stay.pay.map((p, i) => <TableRow key={i} className="border-0 text-muted-foreground"><TableCell className="py-1">{p.label}</TableCell><TableCell className="py-1 text-right whitespace-nowrap">−{"\u00a0"}{eur(p.amount)}</TableCell></TableRow>)}
+          {stay.pay.map((p, i) => <TableRow key={i} className="border-0 text-muted-foreground"><TableCell className="py-1">{p.label}</TableCell><TableCell className="py-1 text-right whitespace-nowrap">{p.amount < 0 ? "+" : "−"}{"\u00a0"}{eur(Math.abs(p.amount))}</TableCell></TableRow>)}
           <TableRow className={cn("border-0 text-lg font-semibold", overdue && "text-destructive")}>
             <TableCell>{overdue ? "Paiement en retard" : b.due ? "Reste à payer" : "Tout est réglé"}</TableCell>
             <TableCell className="text-right whitespace-nowrap">{eur(b.due)}</TableCell>
@@ -105,16 +108,20 @@ export function StayScreen({ stay: s }: { stay: Stay }) {
               </div>
             )}
           </Card>
-          <Card>
+          {!s.annule && <Card>
             <CardHeader><CardTitle>Ajouter à la note</CardTitle></CardHeader>
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(CATEGORIES) as Category[]).map((k) => <Button key={k} variant="outline" onClick={() => open({ kind: "add", stay: s, category: k })}>{CATEGORIES[k]}</Button>)}
             </div>
-          </Card>
+          </Card>}
+          <Proofs stay={s} />
         </div>
-        <Bill stay={s} />
+        <div className="grid gap-5">
+          <Bill stay={s} />
+          <PaymentPlan stay={s} />
+        </div>
       </div>
-      <Journey stay={s} />
+      {!s.annule && <Journey stay={s} />}
     </>
   );
 }

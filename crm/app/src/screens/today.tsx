@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OFFERS, ROOMS, TODAY } from "@/data";
 import { addDays, dayMonth, eur, plural } from "@/lib/format";
+import { claims, REASONS } from "@/payments";
+import { DueActions } from "@/components/due-actions";
 import { useSheet } from "@/sheets";
 import { bill, isGone, isReady, roomOf, useCaisse } from "@/store";
 
@@ -13,7 +15,7 @@ type Task = { key: string; when: ReactNode; title: string; detail: string; done?
 
 export function Today() {
   const store = useCaisse();
-  const { stays, client, rooms, requests, done, article, commit, withDone, withClient, withLine } = store;
+  const { stays, client, rooms, requests, done, article, commit, withDone, withClient, withLine, disputes, stay } = store;
   const open = useSheet();
 
   const arrivals = stays.filter((s) => s.du === TODAY);
@@ -22,7 +24,11 @@ export function Today() {
   const toPrepare = ROOMS.filter((r) => !isReady(rooms[r.id]));
   const waiting = requests.filter((r) => r.status === "new");
   const breakfasts = stays.filter((s) => s.pdj && s.du <= TODAY && s.au > TODAY).reduce((n, s) => n + s.ad + s.enf, 0);
-  const late = stays.filter((s) => s.au < TODAY && (bill(s, article).due > 0 || s.pay.some((p) => p.label.startsWith("Solde"))));
+  const late = stays.filter((s) => s.au < TODAY && (bill(s, article).due > 0 || done[`regle:${s.id}`]));
+  // Arrivées d'aujourd'hui et de demain dont les nuits auraient déjà dû être payées.
+  const unpaid = stays.filter((s) => s.du >= TODAY && s.du <= addDays(TODAY, 1))
+    .flatMap((s) => claims(s, bill(s, article)).filter((d) => d.state === "late").map((d) => ({ s, d })));
+  const disputed = disputes.filter((d) => d.status === "open");
 
   const mark = (key: string, label: string) => ({
     done: done[key] && `Fait à ${done[key]}`,
@@ -30,6 +36,17 @@ export function Today() {
   });
 
   const tasks: Task[] = [
+    ...disputed.map((d): Task => {
+      const s = stay(d.stay)!;
+      return {
+        key: `litige${d.id}`, when: <span className="text-destructive">Avant le {dayMonth(d.limite)}</span>, title: `Répondre au litige de ${client(s.cl).nom}`, detail: `${eur(d.amount)}, ${REASONS[d.motif].toLowerCase()}`,
+        action: <Button asChild variant="outline"><a href="#paiements">Voir le litige</a></Button>,
+      };
+    }),
+    ...unpaid.map(({ s, d }): Task => ({
+      key: `arrivee${s.id}`, when: s.du === TODAY ? "À l'arrivée" : "Avant demain", title: `Encaisser ${client(s.cl).nom} : ${d.label.toLowerCase()}`, detail: `${roomOf(s.room).nom}, dû depuis le ${dayMonth(d.date)}`,
+      action: <DueActions stay={s} due={d} />,
+    })),
     ...departures.map((s): Task => {
       const { due } = bill(s, article);
       return {
@@ -93,7 +110,7 @@ export function Today() {
           <CardHeader><CardTitle>À proposer</CardTitle></CardHeader>
           <Rows>
             {OFFERS.map((o) => {
-              const s = stays.find((x) => x.id === o.stay)!, guest = client(s.cl), a = article(o.article), key = `offre:${o.id}`;
+              const s = stay(o.stay)!, guest = client(s.cl), a = article(o.article), key = `offre:${o.id}`;
               if (isGone(s)) return null;
               return (
                 <Row key={o.id} title={`${a.label}, ${eur(a.prix * o.q)}`} detail={`${guest.nom}. ${o.why}.`} muted={Boolean(done[key])}>

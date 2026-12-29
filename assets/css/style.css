@@ -100,7 +100,7 @@ button.input { cursor: pointer; white-space: nowrap; overflow: hidden; text-over
 .sheet nav a[aria-current] { font-weight: 600; }
 
 /* Accueil */
-.hero__photo img { height: clamp(280px, calc(100svh - 430px), 640px); object-fit: cover; object-position: 50% 62%; }
+.hero__photo img { height: clamp(280px, calc(100svh - 476px), 640px); object-fit: cover; object-position: 50% 62%; }
 .hero__in { padding-block: clamp(28px, 4vw, 48px) 0; }
 .hero h1 { margin-bottom: .3em; }
 .hero__open { display: none; }

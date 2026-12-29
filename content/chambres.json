@@ -9,7 +9,7 @@
   "chambres": [
     {
       "slug": "chambre-1-double-standard",
-      "nom": "Chambre 1 – Double Standard",
+      "nom": "Chambre 1",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/studio-with-balcony/",
       "surface_m2": 28,
@@ -17,7 +17,7 @@
       "lits": [
         "Lit double 180 cm"
       ],
-      "description": "Chambre double élégante et lumineuse à Ramatuelle, idéale pour un séjour paisible sur la Côte d'Azur. Ouverte sur une terrasse privative avec vue sur la piscine et le jardin, elle offre un cadre raffiné et reposant, parfait pour profiter du calme environnant à quelques minutes des plages de Pampelonne.",
+      "description": "Une chambre pour deux avec un lit de 180 cm. Elle ouvre sur une terrasse privative, face à la piscine et au jardin.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -57,11 +57,12 @@
         "assets/photos/booking/double-standard/equipements-687907753.jpg",
         "assets/photos/booking/double-standard/equipements-687907771.jpg",
         "assets/photos/booking/double-standard/jardin-687907794.jpg"
-      ]
+      ],
+      "type": "Double standard"
     },
     {
       "slug": "chambre-2-double-standard",
-      "nom": "Chambre 2 – Double Standard",
+      "nom": "Chambre 2",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/copied-chambre-2-double-standard/",
       "surface_m2": 28,
@@ -69,7 +70,7 @@
       "lits": [
         "Lit double 160 cm"
       ],
-      "description": "Chambre double paisible de 28 m², avec un lit de 160 cm et une terrasse privative tournée vers la piscine et le jardin. Une chambre simple et soignée pour profiter de Ramatuelle à deux, au calme des vignes et à quelques minutes des plages de Pampelonne.",
+      "description": "Une chambre pour deux avec un lit de 160 cm. Elle ouvre sur une terrasse privative, face à la piscine et au jardin.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -111,11 +112,12 @@
         "assets/photos/booking/double-standard/equipements-687907753.jpg",
         "assets/photos/booking/double-standard/equipements-687907771.jpg",
         "assets/photos/booking/double-standard/jardin-687907794.jpg"
-      ]
+      ],
+      "type": "Double standard"
     },
     {
       "slug": "chambre-3-double-superieure-triple",
-      "nom": "Chambre 3 – Double Supérieure / Triple",
+      "nom": "Chambre 3",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/city-view-studio/",
       "surface_m2": 35,
@@ -124,7 +126,7 @@
         "Lit double 180 cm",
         "Lit simple 90 cm"
       ],
-      "description": "Chambre spacieuse et confortable, idéale pour un séjour en couple ou en famille à Ramatuelle. Avec sa terrasse privative et sa vue sur la piscine et le jardin, elle offre un cadre harmonieux entre élégance et convivialité, à proximité de Saint-Tropez.",
+      "description": "Une chambre de plain-pied pour trois, avec un lit de 180 cm et un lit simple. La terrasse privative donne sur la piscine et le jardin.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -168,11 +170,12 @@
         "assets/photos/booking/double-superieure/chambre-687908612.jpg",
         "assets/photos/booking/triple/salle-de-bains-687908870.jpg",
         "assets/photos/booking/triple/jardin-687908877.jpg"
-      ]
+      ],
+      "type": "Double supérieure ou triple"
     },
     {
       "slug": "chambre-4-double-superieure",
-      "nom": "Chambre 4 – Double Supérieure",
+      "nom": "Chambre 4",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/studio-king/",
       "surface_m2": 30,
@@ -180,7 +183,7 @@
       "lits": [
         "Lit double 180 cm"
       ],
-      "description": "Chambre double au charme discret, baignée de lumière et tournée vers la piscine et le jardin. Sa terrasse privative invite à la détente dans un environnement calme et verdoyant, pour un séjour confortable et authentique à Ramatuelle.",
+      "description": "Une chambre de plain-pied pour deux, avec un lit de 180 cm, une machine à café et une bouilloire. La terrasse privative donne sur la piscine et le jardin.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -228,7 +231,8 @@
         "assets/photos/booking/double-superieure/jardin-687906145.jpg",
         "assets/photos/booking/double-superieure/plan-687908064.jpg",
         "assets/photos/booking/double-superieure/jardin-687908198.jpg"
-      ]
+      ],
+      "type": "Double supérieure"
     },
     {
       "slug": "studio",
@@ -240,7 +244,7 @@
       "lits": [
         "Lit double 160 cm"
       ],
-      "description": "Studio indépendant alliant confort et fonctionnalité, parfait pour un séjour en toute autonomie à Ramatuelle. Sa terrasse privative avec vue sur le jardin offre un cadre paisible et verdoyant, idéal pour se ressourcer en toute tranquillité.",
+      "description": "Un studio indépendant et de plain-pied, avec un lit de 160 cm et une cuisine équipée. La terrasse privative donne sur le jardin et la piscine.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -278,7 +282,8 @@
         "assets/photos/booking/studio/divers-687909140.jpg",
         "assets/photos/booking/studio/salle-de-bains-687909141.jpg",
         "assets/photos/booking/studio/salon-687909142.jpg"
-      ]
+      ],
+      "type": "Studio avec cuisine"
     },
     {
       "slug": "suite-junior",
@@ -291,7 +296,7 @@
         "Lit double 160 cm",
         "Canapé-lit convertible 140 cm"
       ],
-      "description": "Suite junior élégante et confortable, offrant un bel espace de vie avec cuisine équipée. Sa terrasse privative avec vue sur les vignes invite à profiter pleinement de l'environnement naturel, pour un séjour relaxant et raffiné à Ramatuelle.",
+      "description": "Une suite de plain-pied avec un lit de 160 cm, un coin salon et une kitchenette. La terrasse privative a une table pour manger dehors, côté jardin.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -335,11 +340,12 @@
         "assets/photos/booking/suite-junior/cuisine-687909937.jpg",
         "assets/photos/booking/suite-junior/jardin-687909999.jpg",
         "assets/photos/booking/suite-junior/jardin-687907154.jpg"
-      ]
+      ],
+      "type": "Suite avec kitchenette"
     },
     {
       "slug": "suite-de-l-oumede",
-      "nom": "Suite de L'Oumède",
+      "nom": "Suite de l'Oumède",
       "categorie": "Suite",
       "ancienne_url": "https://aubergedeloumede.com/room/apartment-king/",
       "surface_m2": 57,
@@ -348,7 +354,7 @@
         "Lit double 160 cm",
         "Canapé-lit convertible 160 cm"
       ],
-      "description": "Suite spacieuse avec salon et cuisine équipée, pensée comme un véritable lieu de vie indépendant. Sa terrasse avec vue sur les vignes et ses volumes généreux en font une adresse idéale pour un séjour prolongé à Ramatuelle, entre confort, élégance et art de vivre provençal.",
+      "description": "Le plus grand logement de l'Auberge : quatre personnes, un salon, une cuisine équipée et un canapé-lit de 160 cm. La terrasse privative regarde les vignes.",
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
@@ -392,7 +398,8 @@
         "assets/photos/booking/suite-terrasse/salle-de-bains-687912399.jpg",
         "assets/photos/booking/suite-terrasse/salle-de-bains-687912400.jpg"
       ],
-      "couverture": "assets/photos/booking/suite-terrasse/salon-687912176.jpg"
+      "couverture": "assets/photos/booking/suite-terrasse/salon-687912176.jpg",
+      "type": "Suite avec cuisine"
     }
   ]
 }

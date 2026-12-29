@@ -21,12 +21,12 @@ Sept modules, du plus utile au quotidien au plus stratégique. Le module 7 se no
 | Module | Ce que ça fait |
 | --- | --- |
 | 1. Planning et séjours | Vue des 7 logements jour par jour, arrivées et départs du jour, heure d'arrivée prévue et réelle, heure de départ, nombre de personnes, plateforme d'origine. Les réservations Booking.com, Airbnb et autres arrivent toutes seules, et une réservation faite ici ferme la chambre partout (voir « Synchronisation des plateformes »). |
-| 2. Fiche client | Coordonnées, langue, pays, nombre de séjours, total dépensé, préférences (oreiller, allergies, chambre préférée, heure du petit-déj), occasions (anniversaire, lune de miel), notes libres, badge « client récurrent ». |
+| 2. Fiche client | Coordonnées, langue, pays, nombre de séjours, total dépensé, préférences (oreiller, allergies, chambre préférée, heure du petit-déj), occasions (anniversaire, lune de miel), notes libres, nombre de séjours. |
 | 3. Note du séjour (la caisse) | Chaque séjour a une note : nuits + taxe de séjour + petits-déjeuners + minibar + activités + extras. Ajout d'une ligne en 2 tapes depuis un catalogue. Acomptes, remises, paiement par carte (lien Stripe ou terminal) et espèces. Facture PDF au départ. |
 | 4. Petit-déjeuner et minibar | Liste du matin : qui prend le petit-déj, pour combien, à quelle heure, allergies. Relevé du minibar pendant le ménage, ajouté directement à la note. |
 | 5. Ménage, sur téléphone | Une carte par chambre : à faire, propre. Cases « draps changés » et « serviettes changées », enregistrées avec l'heure. Note ou photo si quelque chose est à réparer. |
 | 6. Activités et upsells | Catalogue des partenaires locaux avec prix client et commission, suivi de ce qui a été proposé, accepté ou refusé. |
-| 7. Tableau de bord | « Bonjour Carla » en haut, puis taux d'occupation, prix moyen par nuit, part des extras, upsells acceptés, clients récurrents, commissions payées aux plateformes contre réservations directes. |
+| 7. Tableau de bord | Taux d'occupation, prix moyen par nuit, part des extras, upsells acceptés, clients récurrents, commissions payées aux plateformes contre réservations directes. |
 
 Un seul compte, administrateur, celui de Carla : pas de gestion de rôles ni d'équipe. Cyril garde un accès technique pour l'entretien de l'outil. Un **journal** garde l'historique des modifications, utile en cas de litige avec un client.
 
@@ -53,9 +53,9 @@ Trois indicateurs se calculent directement depuis ces tables : un client est **r
 
 ## Écrans
 
-Sept écrans suffisent pour la première version, tous utilisables sur téléphone. L'outil s'installe comme une application sur l'écran d'accueil du téléphone de Carla, sans passer par l'App Store. Il reprend la direction artistique du site (papier crème, titres en italique, tons olive).
+Sept écrans suffisent pour la première version, tous utilisables sur téléphone. L'outil s'installe comme une application sur l'écran d'accueil du téléphone de Carla, sans passer par l'App Store. Il reprend la direction artistique du site (fond blanc, vert olive, Inter).
 
-1. **Aujourd'hui** (page d'accueil) : « Bonjour Carla », puis les arrivées et départs du jour avec l'heure, les chambres à nettoyer, les petits-déjeuners du matin, les activités réservées et les notes non réglées. Les occasions spéciales remontent en haut (« anniversaire de Mme Martin demain »).
+1. **Aujourd'hui** (page d'accueil) : les arrivées et départs du jour avec l'heure, les chambres à nettoyer, les petits-déjeuners du matin, les activités réservées et les notes non réglées. Les occasions spéciales remontent en haut (« anniversaire de Mme Martin demain »).
 2. **Planning** : une ligne par logement, une colonne par jour, chaque séjour en barre colorée selon sa plateforme. Toucher un jour libre pour créer une réservation.
 3. **Fiche séjour** : en-tête client, dates et heures, puis la note avec ses lignes, les paiements et le reste à payer. Boutons rapides : « arrivé », « parti », « + petit-déj », « + minibar », « + activité », « encaisser ».
 4. **Fiche client** : historique de tous ses séjours, total dépensé, préférences, notes, ce qu'il a accepté ou refusé par le passé.

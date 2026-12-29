@@ -1,4 +1,4 @@
-# Auberge de l'Oumède – site web
+# Site de l'Auberge de l'Oumède
 
 Site statique codé à la main (HTML, CSS, JavaScript sans dépendance). Aucun WordPress, aucune base de données :
 les pages HTML à la racine se déposent telles quelles chez n'importe quel hébergeur.
@@ -11,7 +11,7 @@ les pages HTML à la racine se déposent telles quelles chez n'importe quel héb
 | `build/build.mjs` | Génère les pages HTML à partir de `content/` |
 | `build/en.py` + `content/en.json` | Génère la version anglaise dans `en/` (s'arrête si une phrase française n'a pas de traduction) |
 | `build/images.py` | Génère les versions légères des photos (`assets/img/`) |
-| `assets/css/style.css`, `assets/js/main.js` | Style et comportements |
+| `assets/css/style.css`, `assets/js/main.js` | Style (jetons et composants au format shadcn/ui, sans React) et comportements |
 | `assets/photos/` | Photos d'origine |
 | `index.html`, `chambres.html`, `chambres/*.html`, `services.html`, `ramatuelle.html`, `contact.html` | Pages générées |
 
@@ -27,6 +27,6 @@ les pages HTML à la racine se déposent telles quelles chez n'importe quel héb
 - `content/site.json` : ajouter `"formulaire_endpoint"` (Formspree ou équivalent) pour recevoir les demandes
   sans passer par la messagerie du visiteur.
 - `mentions-legales.html` : raison sociale, SIRET, directeur de la publication, hébergeur (dans `build/build.mjs`).
-- Photos de la Suite de L'Oumède et de la chambre 2 ; version anglaise.
+- Photos de la chambre 2.
 
-Voir `AUDIT.md` pour la notation détaillée.
+La caisse a son propre dossier : [`crm/`](crm/README.md).

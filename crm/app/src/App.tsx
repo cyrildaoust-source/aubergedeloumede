@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Catalogue } from "@/screens/catalogue";
 import { ClientScreen, Clients } from "@/screens/clients";
 import { JourneyScreen } from "@/screens/journey";
+import { Payments } from "@/screens/payments";
 import { Planning } from "@/screens/planning";
 import { Requests } from "@/screens/requests";
 import { Rooms } from "@/screens/rooms";
@@ -14,7 +15,8 @@ import { Stats } from "@/screens/stats";
 import { StayScreen } from "@/screens/stay";
 import { Today } from "@/screens/today";
 import { SheetProvider } from "@/sheets";
-import { StoreProvider, useCaisse } from "@/store";
+import { claims } from "@/payments";
+import { bill, StoreProvider, useCaisse } from "@/store";
 
 const TABS: [string, string, LucideIcon][] = [
   ["aujourdhui", "Aujourd'hui", SunIcon],
@@ -22,7 +24,7 @@ const TABS: [string, string, LucideIcon][] = [
   ["planning", "Planning", CalendarDaysIcon],
   ["chambres", "Chambres", BedDoubleIcon],
 ];
-const MORE: [string, string][] = [["clients", "Clients"], ["parcours", "Parcours client"], ["catalogue", "Catalogue"], ["statistiques", "Statistiques"]];
+const MORE: [string, string][] = [["paiements", "Paiements"], ["clients", "Clients"], ["parcours", "Parcours client"], ["catalogue", "Catalogue"], ["statistiques", "Statistiques"]];
 const DEMO = "Données fictives, rien n'est enregistré.";
 
 const readRoute = () => location.hash.slice(1) || "aujourdhui";
@@ -36,6 +38,7 @@ function Screen({ route }: { route: string }) {
   switch (page) {
     case "demandes": return <Requests />;
     case "sejour": case "planning": return <Planning />;
+    case "paiements": return <Payments />;
     case "chambres": return <Rooms />;
     case "client": case "clients": return <Clients />;
     case "parcours": return <JourneyScreen />;
@@ -48,7 +51,13 @@ function Screen({ route }: { route: string }) {
 function Shell() {
   const [route, setRoute] = useState(readRoute);
   const [more, setMore] = useState(false);
-  const waiting = useCaisse().requests.filter((r) => r.status === "new").length;
+  const { requests, allStays, disputes, article } = useCaisse();
+  const waiting = requests.filter((r) => r.status === "new").length;
+  const count: Record<string, number> = {
+    demandes: waiting,
+    paiements: allStays.flatMap((s) => claims(s, bill(s, article))).filter((d) => d.state === "late").length + disputes.filter((d) => d.status === "open").length,
+  };
+  const pill = (id: string) => count[id] > 0 && <span className="text-sm tabular-nums" aria-label={`${count[id]} à traiter`}>{count[id]}</span>;
   const page = route.split("-")[0];
   const current = page === "sejour" ? "planning" : page === "client" ? "clients" : page;
 
@@ -61,7 +70,7 @@ function Shell() {
   const side = ([id, label]: readonly [string, string, ...unknown[]]) => (
     <a key={id} href={`#${id}`} aria-current={current === id ? "page" : undefined}
       className="-mx-3 flex h-11 items-center justify-between rounded-md px-3 hover:bg-accent focus-visible:outline-2 aria-[current]:bg-accent aria-[current]:font-medium">
-      {label}{id === "demandes" && waiting > 0 && <span className="text-sm tabular-nums" aria-label={`${waiting} à traiter`}>{waiting}</span>}
+      {label}{pill(id)}
     </a>
   );
   const tab = "relative grid h-16 flex-1 place-content-center justify-items-center gap-1 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 sm:text-sm";
@@ -94,7 +103,7 @@ function Shell() {
         <SheetContent aria-describedby={undefined}>
           <SheetHeader><SheetTitle>Plus</SheetTitle></SheetHeader>
           <nav aria-label="Autres écrans" className="divide-y">
-            {MORE.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMore(false)} className="flex h-14 items-center text-base focus-visible:outline-2">{label}</a>)}
+            {MORE.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMore(false)} className="flex h-14 items-center justify-between text-base focus-visible:outline-2">{label}{pill(id)}</a>)}
           </nav>
           <p className="text-sm text-muted-foreground">{DEMO}</p>
         </SheetContent>

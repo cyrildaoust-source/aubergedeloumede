@@ -114,11 +114,11 @@ export function StayScreen({ stay: s }: { stay: Stay }) {
               {(Object.keys(CATEGORIES) as Category[]).map((k) => <Button key={k} variant="outline" onClick={() => open({ kind: "add", stay: s, category: k })}>{CATEGORIES[k]}</Button>)}
             </div>
           </Card>}
-          <Proofs stay={s} />
         </div>
         <div className="grid gap-5">
           <Bill stay={s} />
           <PaymentPlan stay={s} />
+          <Proofs stay={s} />
         </div>
       </div>
       {!s.annule && <Journey stay={s} />}

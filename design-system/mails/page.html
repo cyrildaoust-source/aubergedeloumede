@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mails types de l'Oumède</title>
-<meta name="claude:search" content="Modèles d'e-mails de l'Auberge de l'Oumède, de la réponse à une demande jusqu'au retour de la saison. On choisit un mail, on remplit le prénom, le logement et les dates, puis on copie le mail mis en page dans sa messagerie. Vert olive, bord festonné comme les parasols de la piscine.">
+<meta name="claude:search" content="Modèles d'e-mails de l'Auberge de l'Oumède, de la réponse à une demande jusqu'au retour de la saison. On choisit un mail, on remplit le prénom, le logement et les dates, puis on copie le mail mis en page dans sa messagerie. Grandes photos, titres en Cormorant, vert olivier.">
 <style>
 @font-face{font-family:"Cormorant Garamond";font-weight:500 600;src:url(CORMORANT) format("woff2")}
 @font-face{font-family:Inter;font-weight:400 700;src:url(INTER) format("woff2")}
@@ -31,10 +31,13 @@ nav button[aria-current] span{color:inherit}
 form{display:grid;gap:14px;position:sticky;top:24px}
 label{display:grid;gap:5px;font-size:14px;font-weight:500}
 input{width:100%;height:44px;padding:0 12px;border:1px solid var(--input);border-radius:10px;background:var(--card);color:inherit;font:400 16px Inter,sans-serif}
-input::placeholder{color:var(--muted-foreground);opacity:1}
+textarea{width:100%;height:190px;padding:10px 12px;border:1px solid var(--input);border-radius:10px;background:var(--card);color:inherit;font:400 16px/1.45 Inter,sans-serif;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted-foreground);opacity:1}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--primary)}
 [hidden]{display:none!important}
 @media (max-width:1180px){main{grid-template-columns:240px minmax(0,1fr);padding:28px 24px 64px;gap:24px}form{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));position:static;align-items:end}}
-@media (max-width:760px){main{display:block;padding:24px 16px 48px}main>*+*{margin-top:20px}h1{font-size:32px}form{grid-template-columns:1fr 1fr}nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin-inline:-16px;padding:4px 16px}.subject{padding-left:16px}}
+@media (max-width:760px){main{display:block;padding:24px 16px 48px}main>*+*{margin-top:20px}h1{font-size:32px}form{grid-template-columns:1fr 1fr}label:has(textarea),#copy-mail{grid-column:1/-1}nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin-inline:-16px;padding:4px 16px}.subject{padding-left:16px}}
 </style>
 </head>
 <body>
@@ -45,7 +48,7 @@ input::placeholder{color:var(--muted-foreground);opacity:1}
     <div class="subject"><p id="subject"></p><button class="btn" id="copy-subject" type="button">Copier l'objet</button></div>
     <div id="mail"></div>
   </section>
-  <form id="fields" autocomplete="off"><button class="btn main" id="copy-mail" type="button">Copier le mail</button></form>
+  <form id="fields" autocomplete="off"><label class="check"><input type="checkbox" id="photo" checked>Avec la photo</label><button class="btn main" id="copy-mail" type="button">Copier le mail</button></form>
 </main>
 <script type="module">
 /*SCRIPT*/

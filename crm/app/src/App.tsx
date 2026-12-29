@@ -74,7 +74,7 @@ function Shell() {
   }, []);
 
   const pill = (id: string) => count[id] > 0 && (
-    <span aria-label={`${count[id]} à traiter`} className="grid h-5 min-w-5 place-content-center rounded-full bg-[#f0be4b] px-1 text-xs font-semibold text-[#22261b] tabular-nums">{count[id]}</span>
+    <span aria-label={`${count[id]} à traiter`} className="grid h-5 min-w-5 place-content-center rounded-full bg-side-foreground px-1 text-xs font-semibold text-side tabular-nums">{count[id]}</span>
   );
   const side = ([id, label, Icon]: readonly [string, string, LucideIcon]) => (
     <a key={id} href={`#${id}`} aria-current={current === id ? "page" : undefined}

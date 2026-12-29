@@ -3,24 +3,22 @@
 :root {
   color-scheme: light dark;
 
-  /* Matières de la maison */
+  /* Les cinq couleurs. Tout le reste en est une nuance. */
   --olivier: #46532f;
   --nuit: #232a19;
   --chaux: #ffffff;
   --pierre: #f3f3ec;
-  --piscine: #0b6e79;
   --tomette: #b4431f;
-  --soleil: #f0be4b;
 
   /* Rôles */
   --ground: var(--pierre);
   --background: var(--chaux);
   --card: var(--chaux);
   --popover: var(--chaux);
-  --foreground: #22261b;
+  --foreground: var(--nuit);
   --muted: #f3f3ec;
   --muted-foreground: #5f6354;
-  --accent: #e9ebdf;
+  --accent: #e4e8d8;
   --border: #e2e3d8;
   --input: #8b8f7d;
   --primary: var(--olivier);
@@ -29,15 +27,15 @@
   --side: var(--nuit);
   --side-foreground: #f3f3ec;
   --side-muted: #b9bfa8;
-  --ring: var(--piscine);
+  --ring: var(--olivier);
 
-  /* États : toujours avec un mot, jamais la couleur seule */
-  --success: #446023;
-  --success-soft: #e5edd6;
-  --pool: var(--piscine);
-  --pool-soft: #dceff0;
-  --warning: #775000;
-  --warning-soft: #fcefcb;
+  /* États : le mot fait la différence. La tomette est réservée à ce qui demande d'agir. */
+  --success: var(--olivier);
+  --success-soft: var(--accent);
+  --pool: var(--olivier);
+  --pool-soft: var(--accent);
+  --warning: var(--nuit);
+  --warning-soft: var(--accent);
   --destructive: var(--tomette);
   --destructive-soft: #fbe6dd;
 
@@ -61,13 +59,13 @@
     --primary-hover: #cad8ae;
     --primary-foreground: #1a2010;
     --side: #0f120b;
-    --ring: #6cc4cd;
-    --success: #b3cc8b;
-    --success-soft: #2c3820;
-    --pool: #7fd0d8;
-    --pool-soft: #14383c;
-    --warning: #f0c96c;
-    --warning-soft: #3d3015;
+    --ring: #b9c99a;
+    --success: #b9c99a;
+    --success-soft: #323827;
+    --pool: #b9c99a;
+    --pool-soft: #323827;
+    --warning: #f0f1e8;
+    --warning-soft: #323827;
     --destructive: #f3a083;
     --destructive-soft: #45241a;
   }

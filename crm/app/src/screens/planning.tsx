@@ -14,7 +14,7 @@ import { bill, isGone, useCaisse } from "@/store";
 type Look = "due" | "gone" | "here" | "next";
 const LOOKS: Record<Look, [string, string]> = {
   here: ["En séjour", "bg-primary text-primary-foreground"],
-  next: ["À venir", "bg-pool-soft text-pool"],
+  next: ["À venir", "bg-card text-pool shadow-[inset_0_0_0_1.5px_var(--pool)]"],
   gone: ["Parti", "bg-accent text-muted-foreground"],
   due: ["Paiement en retard", "bg-destructive-soft text-destructive"],
 };

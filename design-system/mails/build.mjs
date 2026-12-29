@@ -15,4 +15,4 @@ const font = (f) => `data:font/woff2;base64,${readFileSync(new URL(`../../assets
 const script = read("mails.mjs").replace(/^export /gm, "") + read("page.js");
 writeFileSync(new URL("mails-types.html", here), read("page.html").replace("/*TOKENS*/", () => `${light}\n@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${dark}}}\n:root[data-theme=dark]{${dark}}`)
   .replace("CORMORANT", () => font("cormorant-garamond-latin.woff2")).replace("INTER", () => font("inter-latin.woff2"))
-  .replace("/*SCRIPT*/", () => `const colors = ${JSON.stringify(colors)};\n${script}`));
+  .replace("/*SCRIPT*/", () => `const colors = ${JSON.stringify(colors)}, PHOTOS = ${JSON.stringify(Object.fromEntries([...new Set(MAILS.map((m) => m.photo))].map((n) => [n, `data:image/jpeg;base64,${readFileSync(new URL(`../../assets/mail/${n}.jpg`, here)).toString("base64")}`])))};\n${script}`));

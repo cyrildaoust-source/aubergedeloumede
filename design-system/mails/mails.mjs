@@ -1,6 +1,13 @@
 // Les mails types de l'Oumède. Un champ entre accolades est à remplir avant l'envoi.
 const MAPS = "https://www.google.com/maps/dir/?api=1&destination=Auberge%20de%20l%27Oum%C3%A8de%2C%201035%20chemin%20de%20l%27Oum%C3%A8de%2C%2083350%20Ramatuelle";
-const stay = [["Logement", "{logement}"], ["Arrivée", "{arrivée}, de 16 h à 20 h"], ["Départ", "{départ}, de 8 h 30 à 11 h"]];
+const stay = { stay: [["Arrivée", "{arrivée}", "de 16 h à 20 h"], ["Départ", "{départ}", "de 8 h 30 à 11 h"]] };
+
+/** Les conditions de la caisse (crm/app/src/data.ts, SEASONS), choisies d'après le mois d'arrivée. */
+const CONDITIONS = {
+  ete: "Les nuits sont payées en totalité à la réservation. Elles ne sont pas remboursables.",
+  reste: "Un acompte de 50 % est payé à la réservation, et le solde 14 jours avant l'arrivée. L'annulation est gratuite jusqu'à 30 jours avant l'arrivée. Ensuite, l'acompte est gardé.",
+};
+export const conditionsFor = (arrival = "") => (!/[a-zéû]{3}|\/\d/i.test(arrival.replace(/lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/gi, "")) ? "" : /juil|ao[uû]t|\/0?[78]\b/i.test(arrival) ? CONDITIONS.ete : CONDITIONS.reste);
 
 export const FIELDS = [
   { key: "prénom", label: "Prénom du client", example: "Hélène" },
@@ -8,6 +15,7 @@ export const FIELDS = [
   { key: "arrivée", label: "Arrivée", example: "mardi 18 août" },
   { key: "départ", label: "Départ", example: "samedi 22 août" },
   { key: "prix", label: "Prix du séjour", example: "880 €" },
+  { key: "conditions", label: "Paiement et annulation", example: "Se remplit d'après l'arrivée", long: true },
   { key: "autres dates", label: "Autres dates libres", example: "du 23 au 27 août" },
   { key: "lien avis Google", label: "Lien des avis Google", example: "https://g.page/r/…" },
   { key: "signature", label: "Votre prénom", example: "" },
@@ -17,7 +25,7 @@ export const MAILS = [
   { id: "disponible", name: "C'est libre", when: "Réponse à une demande", photo: "terrasse",
     subject: "{logement} est libre du {arrivée} au {départ}", title: "C'est libre à vos dates",
     body: ["Bonjour {prénom},", "Merci pour votre demande. Voici le séjour que nous vous proposons.",
-      { facts: [...stay, ["Prix", "{prix}"]] },
+      stay, { facts: [["Logement", "{logement}"], ["Prix", "{prix}"]] },
       "Pour réserver, répondez à ce message ou appelez-nous."], button: ["Appeler l'Auberge", "tel:+33494441111"] },
   { id: "complet", name: "C'est complet", when: "Réponse à une demande", photo: "pergola",
     subject: "Vos dates à l'Oumède", title: "Nous sommes complets à ces dates",
@@ -25,8 +33,9 @@ export const MAILS = [
       "Nous avons de la place {autres dates}. Si cela vous convient, répondez à ce message et nous vous gardons une chambre."] },
   { id: "confirmation", name: "Séjour confirmé", when: "Dès la réservation", photo: "piscine",
     subject: "Votre séjour à l'Oumède est réservé", title: "Votre séjour est réservé",
-    body: ["Bonjour {prénom},", "Nous avons hâte de vous accueillir.", { facts: stay },
-      "Vous recevrez l'itinéraire la veille de votre arrivée. D'ici là, nous répondons à vos questions à cette adresse."] },
+    body: ["Bonjour {prénom},", "Nous avons hâte de vous accueillir.", stay, { facts: [["Logement", "{logement}"], ["Prix", "{prix}"]] },
+      "Vous recevrez l'itinéraire la veille de votre arrivée. D'ici là, nous répondons à vos questions à cette adresse.",
+      { note: ["Paiement et annulation", "{conditions}"] }] },
   { id: "preparer", name: "Préparer le séjour", when: "7 jours avant", photo: "parasols",
     subject: "Votre séjour approche, trois questions", title: "On prépare votre arrivée",
     body: ["Bonjour {prénom},", "Nous vous attendons le {arrivée}. Répondez-nous en quelques mots :",
@@ -69,30 +78,31 @@ export function render(mail, { values = {}, photos = "", mark = false, colors: c
   const p = (s, end = 18) => `<p style="margin:0 0 ${end}px;${sans};font-size:16px;line-height:25px;color:${c.ink}">${s}</p>`;
   const facts = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 24px">${rows.map(([k, v]) => `<tr><td width="124" valign="top" style="padding:12px 12px 12px 0;border-top:1px solid ${c.border};${sans};font-size:14px;line-height:24px;color:${c.muted}">${esc(k)}</td><td valign="top" style="padding:12px 0;border-top:1px solid ${c.border};${sans};font-size:16px;line-height:24px;color:${c.ink}">${fill(v)}</td></tr>`).join("")}</table>`;
   const list = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px">${items.map((t, i) => `<tr><td width="34" valign="top" style="padding:0 0 14px;${serif};font-size:26px;line-height:26px;color:${c.olive}">${i + 1}</td><td valign="top" style="padding:0 0 14px;${sans};font-size:16px;line-height:25px;color:${c.ink}">${fill(t)}</td></tr>`).join("")}</table>`;
-  const body = mail.body.map((b) => (typeof b === "string" ? p(fill(b)) : b.facts ? facts(b.facts) : list(b.list))).join("\n");
+  // Les deux dates côte à côte, séparées par un filet.
+  const dates = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 0">${`<tr>${rows.map(([k, v, h], i) => `<td width="50%" valign="top" style="padding:${i ? "4px 0 20px 24px" : "4px 16px 20px 0"};${i ? `border-left:1px solid ${c.border};` : ""}${sans};font-size:14px;line-height:22px;color:${c.muted}">${esc(k)}<br><span style="font-variant-numeric:lining-nums;${serif};font-size:26px;line-height:30px;font-weight:600;color:${c.ink}">${fill(v)}</span><br>${esc(h)}</td>`).join("")}</tr>`}</table>`;
+  const note = ([title, text]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 24px"><tr><td bgcolor="${c.stone}" style="background:${c.stone};padding:20px 24px;${sans};font-size:15px;line-height:23px;color:${c.ink}"><b style="font-weight:600">${esc(title)}</b><br>${fill(text)}</td></tr></table>`;
+  const body = mail.body.map((b) => (typeof b === "string" ? p(fill(b)) : b.stay ? dates(b.stay) : b.facts ? facts(b.facts) : b.note ? note(b.note) : list(b.list))).join("\n");
   const button = mail.button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px"><tr><td bgcolor="${c.olive}" style="background:${c.olive};border-radius:999px"><a href="${esc(raw(mail.button[1]))}" style="display:inline-block;padding:14px 26px;${sans};font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none">${esc(mail.button[0])}</a></td></tr></table>` : "";
-  // Le bord festonné des parasols, en cellules : il s'affiche même quand les images sont bloquées.
-  const scallop = Array.from({ length: 9 }, () => `<td height="26" bgcolor="${c.olive}" style="height:26px;font-size:0;line-height:0;background:${c.olive};border-radius:0 0 33px 33px">&nbsp;</td>`).join("");
-  const photo = photos && mail.photo ? `<tr><td style="padding:28px 24px 0"><img src="${photos}${mail.photo}.jpg" width="552" alt="" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:14px"></td></tr>` : "";
+  const photo = photos && mail.photo ? `<tr><td style="padding:0 0 36px"><img src="${photos[mail.photo] ?? `${photos}${mail.photo}.jpg`}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : "";
+  const foot = `${sans};font-size:14px;line-height:23px;color:#ffffff`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.stone}" style="background:${c.stone}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden">
-<tr><td bgcolor="${c.olive}" style="background:${c.olive};padding:26px 36px 14px;${serif};font-size:32px;line-height:36px;font-weight:600;color:#ffffff">L'Oumède</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed"><tr>${scallop}</tr></table></td></tr>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff">
+<tr><td style="padding:32px 36px 0;${serif};font-size:28px;line-height:32px;font-weight:600;color:${c.olive}">L'Oumède</td></tr>
+<tr><td style="padding:44px 36px ${photo ? 32 : 24}px"><h1 style="margin:0;font-variant-numeric:lining-nums;${serif};font-size:46px;line-height:46px;font-weight:600;color:${c.ink}">${fill(mail.title)}</h1></td></tr>
 ${photo}
-<tr><td style="padding:34px 36px 8px">
-<h1 style="margin:0 0 22px;${serif};font-size:38px;line-height:40px;font-weight:600;color:${c.ink}">${fill(mail.title)}</h1>
+<tr><td style="padding:0 36px 12px">
 ${body}
 ${button}
 ${p(`${mail.stop ? "À bientôt" : "Bien à vous"},<br>${fill("{signature}")}`, 28)}
 </td></tr>
-<tr><td style="padding:22px 36px 30px;border-top:1px solid ${c.border};${sans};font-size:14px;line-height:22px;color:${c.muted}">Auberge de l'Oumède, 1035 chemin de l'Oumède, 83350 Ramatuelle<br><a href="tel:+33494441111" style="color:${c.muted}">04 94 44 11 11</a> &nbsp; <a href="https://www.instagram.com/aubergedeloumedehome" style="color:${c.muted}">Instagram</a>${mail.stop ? "<br>Pour ne plus recevoir ce message, répondez « stop »." : ""}</td></tr>
+<tr><td bgcolor="${c.olive}" style="background:${c.olive};padding:28px 36px 30px;${foot}">Auberge de l'Oumède<br>1035 chemin de l'Oumède, 83350 Ramatuelle<br><a href="tel:+33494441111" style="color:#ffffff">04 94 44 11 11</a> &nbsp; <a href="https://www.instagram.com/aubergedeloumedehome" style="color:#ffffff">Instagram</a>${mail.stop ? "<br>Pour ne plus recevoir ce message, répondez « stop »." : ""}</td></tr>
 </table></td></tr></table>`;
 }
 
 export const subject = (mail, values = {}) => mail.subject.replace(/\{([^}]+)\}/g, (all, k) => values[k]?.trim() || all);
 export const plain = (mail, values = {}) => {
   const f = (s) => s.replace(/\{([^}]+)\}/g, (all, k) => values[k]?.trim() || all);
-  return [...mail.body.map((b) => (typeof b === "string" ? f(b) : b.facts ? b.facts.map(([k, v]) => `${k} : ${f(v)}`).join("\n") : b.list.map((t) => `- ${f(t)}`).join("\n"))),
+  return [...mail.body.map((b) => (typeof b === "string" ? f(b) : b.stay ? b.stay.map(([k, v, h]) => `${k} : ${f(v)}, ${h}`).join("\n") : b.facts ? b.facts.map(([k, v]) => `${k} : ${f(v)}`).join("\n") : b.note ? `${b.note[0]}\n${f(b.note[1])}` : b.list.map((t) => `- ${f(t)}`).join("\n"))),
     ...(mail.button ? [`${mail.button[0]} : ${f(mail.button[1])}`] : []), `${mail.stop ? "À bientôt" : "Bien à vous"},\n${f("{signature}")}\nAuberge de l'Oumède, 04 94 44 11 11`,
     ...(mail.stop ? ["Pour ne plus recevoir ce message, répondez « stop »."] : [])].join("\n\n");
 };

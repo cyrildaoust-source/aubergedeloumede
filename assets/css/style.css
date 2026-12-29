@@ -5,7 +5,7 @@
 /* Valeurs de design-system/tokens.css, la source commune au site, à la caisse, aux publications et aux mails. */
 :root {
   --background: #fff;
-  --foreground: #22261b;
+  --foreground: #232a19;
   --muted: #f3f3ec;
   --muted-foreground: #5f6354;
   --border: #e2e3d8;
@@ -13,9 +13,9 @@
   --primary: #46532f;
   --primary-hover: #37431f;
   --primary-foreground: #fff;
-  --accent: #e9ebdf;
+  --accent: #e4e8d8;
   --destructive: #b4431f;
-  --ring: #0b6e79;
+  --ring: #46532f;
   --radius: 10px;
   --radius-lg: 18px;
 

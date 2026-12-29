@@ -33,14 +33,14 @@ function Months() {
     <Card>
       <CardHeader className="flex-wrap items-center">
         <CardTitle>Par mois</CardTitle>
-        <ul className="flex gap-4 text-sm"><li className="flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-sm bg-pool" />Nuits</li><li className="flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-sm bg-destructive" />Extras</li></ul>
+        <ul className="flex gap-4 text-sm"><li className="flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-sm bg-primary" />Nuits</li><li className="flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-sm bg-primary/45" />Extras</li></ul>
       </CardHeader>
       <div className="grid h-64 grid-cols-3 items-end border-b">
         {REVENUE.map(([m, a, b]) => (
           <div key={m} title={`${m} : nuits ${eur(a)}, extras ${eur(b)}`} className="grid h-full content-end justify-items-center gap-0.5 rounded-t-lg hover:bg-muted">
             <span className="mb-1 font-medium tabular-nums">{eur(a + b)}</span>
-            <i aria-hidden className="w-6 rounded-t-sm bg-destructive" style={{ height: (b / max) * 210 }} />
-            <i aria-hidden className="w-6 bg-pool" style={{ height: (a / max) * 210 }} />
+            <i aria-hidden className="w-6 rounded-t-sm bg-primary/45" style={{ height: (b / max) * 210 }} />
+            <i aria-hidden className="w-6 bg-primary" style={{ height: (a / max) * 210 }} />
           </div>
         ))}
       </div>

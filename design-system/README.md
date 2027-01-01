@@ -48,6 +48,23 @@ Boutons et étiquettes en pilule, cartes et photos à 18 px, champs à 10 px. Pa
 
 Lumière du jour, à hauteur d'yeux, un seul sujet. Garder une zone calme, ciel, mur ou eau, pour poser le titre. Assombrir la photo sous un texte blanc jusqu'à ce qu'il se lise sans effort. Pas de filtre, pas de banque d'images, pas d'image générée.
 
+## Écrans
+
+| Largeur | Ce qui change |
+| --- | --- |
+| Plus de 1080 px | menu complet, deux à quatre colonnes |
+| De 640 à 1080 px | menu replié, deux colonnes |
+| Moins de 640 px | une colonne, bouton principal en bas de l'écran |
+
+Un texte ne se coupe jamais et la page ne défile pas de côté. Seuls le planning, les tableaux et les rangées de photos le font, dans leur cadre.
+
+## Lisible par tous
+
+- Un état se dit avec un mot, jamais avec la couleur seule.
+- Le texte garde un contraste d'au moins 4,5 pour 1 avec son fond.
+- Chaque bouton et chaque champ porte un nom et s'atteint au clavier, avec un contour olivier visible.
+- Les mouvements durent 200 ms au plus.
+
 ## La caisse
 
 - La page du jour répond à trois questions : qui arrive, qui part, qu'est-ce qu'il reste à faire.

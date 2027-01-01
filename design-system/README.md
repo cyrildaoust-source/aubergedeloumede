@@ -81,6 +81,7 @@ Sur neuf publications, viser quatre photos de la maison, deux idées autour de R
 
 Repérées sur Mobbin et Really Good Emails, avec ce qu'on en a gardé.
 
+- [Design System Template, par Pixelmatters](https://www.figma.com/community/file/1055785285964148921/design-system-template) (licence CC BY 4.0) : la liste des rubriques et les états des boutons et des champs.
 - [Airbnb, page du jour](https://mobbin.com/screens/a712767b-113c-4ead-875d-40a5fa2f9830) : la journée découpée par arrivées et départs.
 - [Airbnb, calendrier](https://mobbin.com/screens/46f6201c-beb9-4125-878f-884a60fdc4e8) : une barre par séjour, avec le nom seul.
 - [Booking.com](https://mobbin.com/screens/4d774ab6-9a0c-4a09-b14a-902ecdf089b2) : les demandes à traiter en premier.

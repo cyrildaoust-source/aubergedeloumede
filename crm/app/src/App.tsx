@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { BedDoubleIcon, CalendarDaysIcon, EllipsisIcon, InboxIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { BedDoubleIcon, CalendarDaysIcon, CreditCardIcon, ChartNoAxesColumnIcon, EllipsisIcon, InboxIcon, MailIcon, SunIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
 import { Catalogue } from "@/screens/catalogue";
 import { ClientScreen, Clients } from "@/screens/clients";
 import { JourneyScreen } from "@/screens/journey";
@@ -24,8 +25,14 @@ const TABS: [string, string, LucideIcon][] = [
   ["planning", "Planning", CalendarDaysIcon],
   ["chambres", "Chambres", BedDoubleIcon],
 ];
-const MORE: [string, string][] = [["paiements", "Paiements"], ["clients", "Clients"], ["parcours", "Parcours client"], ["catalogue", "Catalogue"], ["statistiques", "Statistiques"]];
-const DEMO = "Données fictives, rien n'est enregistré.";
+const MORE: [string, string, LucideIcon][] = [
+  ["paiements", "Paiements", CreditCardIcon],
+  ["clients", "Clients", UsersIcon],
+  ["parcours", "E-mails", MailIcon],
+  ["catalogue", "Catalogue", TagIcon],
+  ["statistiques", "Chiffres", ChartNoAxesColumnIcon],
+];
+const DEMO = "Données fictives";
 
 const readRoute = () => location.hash.slice(1) || "aujourdhui";
 
@@ -57,7 +64,6 @@ function Shell() {
     demandes: waiting,
     paiements: allStays.flatMap((s) => claims(s, bill(s, article))).filter((d) => d.state === "late").length + disputes.filter((d) => d.status === "open").length,
   };
-  const pill = (id: string) => count[id] > 0 && <span className="text-sm tabular-nums" aria-label={`${count[id]} à traiter`}>{count[id]}</span>;
   const page = route.split("-")[0];
   const current = page === "sejour" ? "planning" : page === "client" ? "clients" : page;
 
@@ -67,43 +73,46 @@ function Shell() {
     return () => removeEventListener("hashchange", go);
   }, []);
 
-  const side = ([id, label]: readonly [string, string, ...unknown[]]) => (
+  const pill = (id: string) => count[id] > 0 && (
+    <span aria-label={`${count[id]} à traiter`} className="grid h-5 min-w-5 place-content-center rounded-full bg-side-foreground px-1 text-xs font-semibold text-side tabular-nums">{count[id]}</span>
+  );
+  const side = ([id, label, Icon]: readonly [string, string, LucideIcon]) => (
     <a key={id} href={`#${id}`} aria-current={current === id ? "page" : undefined}
-      className="-mx-3 flex h-11 items-center justify-between rounded-md px-3 hover:bg-accent focus-visible:outline-2 aria-[current]:bg-accent aria-[current]:font-medium">
-      {label}{pill(id)}
+      className="flex h-12 items-center gap-3 rounded-lg px-3 text-side-muted outline-side-foreground hover:text-side-foreground focus-visible:outline-2 aria-[current]:bg-side-foreground/12 aria-[current]:font-medium aria-[current]:text-side-foreground">
+      <Icon aria-hidden className="size-5 shrink-0" /><span className="flex-1">{label}</span>{pill(id)}
     </a>
   );
-  const tab = "relative grid h-16 flex-1 place-content-center justify-items-center gap-1 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 sm:text-sm";
+  const tab = "relative grid h-16 flex-1 place-content-center justify-items-center gap-1 text-xs text-side-muted outline-side-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 sm:text-sm";
   const inMore = MORE.some(([id]) => id === current);
 
   return (
-    <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh flex-col border-r px-6 py-6 lg:flex">
-        <a href="#aujourdhui" className="mb-6 font-serif text-2xl leading-none font-semibold focus-visible:outline-2">L'Oumède</a>
+    <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-svh flex-col bg-side px-4 py-6 text-side-foreground lg:flex">
+        <a href="#aujourdhui" className="mb-8 px-2 outline-side-foreground focus-visible:outline-2"><Logo /></a>
         <nav aria-label="Menu principal">
           {TABS.map(side)}
-          <div className="my-3 border-t" />
+          <div className="h-6" />
           {MORE.map(side)}
         </nav>
-        <p className="mt-auto text-sm text-muted-foreground">{DEMO}</p>
+        <p className="mt-auto px-3 text-sm text-side-muted">{DEMO}</p>
       </aside>
-      <main className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[1240px] content-start gap-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-12">
+      <main className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-[1240px] content-start gap-4 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-10 lg:pb-12">
         <Screen key={route} route={route} />
       </main>
-      <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-40 flex bg-side text-side-foreground pb-[env(safe-area-inset-bottom)] lg:hidden">
         {TABS.map(([id, label, Icon]) => (
-          <a key={id} href={`#${id}`} aria-current={current === id ? "page" : undefined} className={cn(tab, current === id && "font-medium text-foreground")}>
-            <span className="flex items-center gap-1.5"><Icon className="size-5" aria-hidden />{id === "demandes" && waiting > 0 && <span aria-label={`${waiting} à traiter`}>{waiting}</span>}</span>
+          <a key={id} href={`#${id}`} aria-current={current === id ? "page" : undefined} className={cn(tab, current === id && "font-medium text-side-foreground")}>
+            <span className="flex items-center gap-1.5"><Icon className="size-5" aria-hidden />{pill(id)}</span>
             {label}
           </a>
         ))}
-        <button type="button" onClick={() => setMore(true)} className={cn(tab, inMore && "font-medium text-foreground")}><EllipsisIcon className="size-5" aria-hidden />Plus</button>
+        <button type="button" onClick={() => setMore(true)} className={cn(tab, inMore && "font-medium text-side-foreground")}><span className="flex items-center justify-center gap-1.5"><EllipsisIcon className="size-5" aria-hidden />{pill("paiements")}</span>Plus</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent aria-describedby={undefined}>
           <SheetHeader><SheetTitle>Plus</SheetTitle></SheetHeader>
-          <nav aria-label="Autres écrans" className="divide-y">
-            {MORE.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMore(false)} className="flex h-14 items-center justify-between text-base focus-visible:outline-2">{label}{pill(id)}</a>)}
+          <nav aria-label="Autres écrans" className="-mx-3 grid">
+            {MORE.map(([id, label, Icon]) => <a key={id} href={`#${id}`} onClick={() => setMore(false)} className="flex h-14 items-center gap-3 rounded-lg px-3 text-base hover:bg-accent focus-visible:outline-2"><Icon aria-hidden className="size-5" /><span className="flex-1">{label}</span>{pill(id)}</a>)}
           </nav>
           <p className="text-sm text-muted-foreground">{DEMO}</p>
         </SheetContent>

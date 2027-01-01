@@ -69,8 +69,8 @@ export function Payments() {
   return (
     <>
       <PageHeader title="Paiements" />
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-4 border-y py-4 lg:grid-cols-4">
-        {summary.map(([k, v]) => <div key={k}><dt className="text-sm text-muted-foreground">{k}</dt><dd className="text-xl font-semibold tabular-nums">{v}</dd></div>)}
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {summary.map(([k, v]) => <div key={k} className="flex flex-col-reverse gap-1 rounded-xl bg-card p-5"><dt className="text-muted-foreground">{k}</dt><dd className="text-2xl leading-none sm:text-3xl font-semibold tabular-nums">{v}</dd></div>)}
       </dl>
       {disputes.map((d) => <DisputeCard key={d.id} dispute={d} />)}
       <Card>
@@ -83,9 +83,9 @@ export function Payments() {
         {lists[view].length ? (
           <Rows>
             {lists[view].map(({ s, d }) => (
-              <Row key={`${s.id}${d.kind}`} lead={eur(d.left)} title={<TextLink href={`#sejour-${s.id}`}>{client(s.cl).nom}</TextLink>}
+              <Row key={`${s.id}${d.kind}`} title={<TextLink href={`#sejour-${s.id}`}>{client(s.cl).nom}</TextLink>}
                 detail={<>{d.label}, {roomOf(s.room).nom}, arrivée le {dayMonth(s.du)}<br />{dueDetail(s, { ...d, amount: d.left })}</>}>
-                <DueActions stay={s} due={d} />
+                <span className="flex items-center gap-4 max-sm:flex-col max-sm:items-end max-sm:gap-2"><span className="font-semibold tabular-nums">{eur(d.left)}</span><DueActions stay={s} due={d} /></span>
               </Row>
             ))}
           </Rows>

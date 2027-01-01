@@ -77,12 +77,12 @@ export function bill(s: Stay, article: Store["article"]) {
 }
 export type Bill = ReturnType<typeof bill>;
 
-export function stayStatus(s: Stay): { label: string; variant: "outline" | "success" | "warning" } {
+export function stayStatus(s: Stay): { label: string; variant: "outline" | "success" | "warning" | "pool" } {
   if (s.annule) return { label: s.annule.par === "absent" ? "Non venu" : "Annulé", variant: "outline" };
   if (s.parti) return { label: `Parti à ${s.parti}`, variant: "outline" };
   if (s.au < TODAY) return { label: `Parti le ${dayMonth(s.au)}`, variant: "outline" };
   if (s.au === TODAY) return { label: "Départ aujourd'hui", variant: "warning" };
   if (s.du > TODAY) return { label: "À venir", variant: "outline" };
-  if (s.du === TODAY && !s.reelle) return { label: "Arrivée aujourd'hui", variant: "warning" };
+  if (s.du === TODAY && !s.reelle) return { label: "Arrivée aujourd'hui", variant: "pool" };
   return { label: "En séjour", variant: "success" };
 }

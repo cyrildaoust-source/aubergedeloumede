@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PencilIcon } from "lucide-react";
 
 import { Allergy } from "@/components/allergy";
 import { Details, PageHeader, Row, Rows, TextLink } from "@/components/page";
@@ -26,8 +27,8 @@ export function Clients() {
 
   return (
     <>
-      <PageHeader title="Clients" description={`${clients.length} clients cette saison.`}>
-        <Input type="search" placeholder="Chercher un nom" aria-label="Chercher un client" value={q} onChange={(e) => setQ(e.target.value)} className="sm:w-64" />
+      <PageHeader title="Clients">
+        <Input type="search" placeholder="Chercher un nom" aria-label="Chercher un client" value={q} onChange={(e) => setQ(e.target.value)} className="rounded-full bg-card px-5 sm:w-72" />
       </PageHeader>
       {rows.length ? (
         <Card>
@@ -35,7 +36,7 @@ export function Clients() {
             <TableHeader><tr className="border-b"><TableHead>Nom</TableHead><TableHead className="max-sm:hidden">Pays</TableHead><TableHead>Dernier séjour</TableHead><TableHead className="text-right max-sm:hidden">Séjours</TableHead><TableHead className="text-right">Payé</TableHead></tr></TableHeader>
             <TableBody>
               {rows.map(({ c, last, paid }) => (
-                <TableRow key={c.id} className="relative hover:bg-muted">
+                <TableRow key={c.id} className="relative h-14 hover:bg-muted">
                   <TableCell className="font-medium sm:whitespace-nowrap"><a href={`#client-${c.id}`} className="after:absolute after:inset-0 focus-visible:outline-2">{c.nom}</a></TableCell>
                   <TableCell className="whitespace-nowrap max-sm:hidden">{c.pays}</TableCell>
                   <TableCell className="sm:whitespace-nowrap">{last && `${roomOf(last.room).nom}, ${range(last.du, last.au)}`}</TableCell>
@@ -57,9 +58,8 @@ export function ClientScreen({ client: c }: { client: Client }) {
   const own = allStays.filter((s) => s.cl === c.id), past = PAST_STAYS[c.id] ?? [];
   return (
     <>
-      <div><TextLink href="#clients">Clients</TextLink></div>
-      <PageHeader title={c.nom} description={[c.pays, c.sejours > 1 ? `${c.sejours} séjours` : "Premier séjour"].filter(Boolean).join(", ")}>
-        <Button variant="outline" onClick={() => open({ kind: "note", client: c })}>Modifier les notes</Button>
+      <PageHeader title={c.nom} back={["#clients", "Retour aux clients"]}>
+        <Button variant="outline" onClick={() => open({ kind: "note", client: c })}><PencilIcon />Notes</Button>
       </PageHeader>
       <Allergy client={c} />
       <Card>
@@ -67,7 +67,7 @@ export function ClientScreen({ client: c }: { client: Client }) {
         <Details items={[
           ["Préférences", c.prefs.join("\n")],
           ["Occasion", c.occasion],
-          ["Notes", c.notes || "Rien de noté"],
+          ["Notes", c.notes],
           ["A accepté", c.acc.join("\n")],
           ["A refusé", c.refus.join("\n")],
           ["Voyage avec", c.avec],

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlusIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -17,8 +18,8 @@ export function Catalogue() {
   const partners = category === "activites";
   return (
     <>
-      <PageHeader title="Catalogue" description="Ce qui peut s'ajouter à une note. Les prix sont des exemples.">
-        <Button onClick={() => open({ kind: "article", category })}>Nouvel article</Button>
+      <PageHeader title="Catalogue">
+        <Button onClick={() => open({ kind: "article", category })}><PlusIcon />Article</Button>
       </PageHeader>
       <ToggleGroup type="single" value={category} onValueChange={(v) => v && setCategory(v as Category)} aria-label="Catégorie">
         {Object.entries(CATEGORIES).map(([k, l]) => <ToggleGroupItem key={k} value={k}>{l}</ToggleGroupItem>)}

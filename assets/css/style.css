@@ -2,21 +2,22 @@
 @font-face { font-family: "Cormorant Garamond"; font-weight: 500 600; font-display: swap; src: url(../fonts/cormorant-garamond-latin.woff2) format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url(../fonts/inter-latin.woff2) format("woff2"); }
 
-/* Jetons au format shadcn/ui, communs au site et à la caisse (crm/app/src/index.css). */
+/* Valeurs de design-system/tokens.css, la source commune au site, à la caisse, aux publications et aux mails. */
 :root {
   --background: #fff;
-  --foreground: #20211c;
-  --muted: #f5f5f1;
-  --muted-foreground: #62635a;
-  --border: #e3e3dc;
-  --input: #cfd0c6;
-  --primary: #4a5636;
-  --primary-hover: #3b452b;
+  --foreground: #232a19;
+  --muted: #f3f3ec;
+  --muted-foreground: #5f6354;
+  --border: #e2e3d8;
+  --input: #8b8f7d;
+  --primary: #46532f;
+  --primary-hover: #37431f;
   --primary-foreground: #fff;
-  --accent: #eceee4;
-  --destructive: #b3311f;
-  --ring: #4a5636;
-  --radius: 6px;
+  --accent: #e4e8d8;
+  --destructive: #b4431f;
+  --ring: #46532f;
+  --radius: 10px;
+  --radius-lg: 18px;
 
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Inter", system-ui, sans-serif;
@@ -52,9 +53,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip:focus { left: 8px; top: 8px; }
 
 /* Bouton */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); font-size: .9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: .9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
 .btn:hover { background: var(--primary-hover); }
-.btn:focus-visible { border-radius: var(--radius); }
+.btn:active { background: var(--foreground); color: var(--background); }
+.btn:focus-visible { border-radius: 999px; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn--lg { height: 52px; padding: 0 28px; font-size: 1rem; }
 .btn--icon { width: 44px; padding: 0; }
@@ -62,6 +64,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--secondary { background: var(--background); color: var(--foreground); }
 .btn--ghost { background: transparent; color: inherit; }
 .btn--outline:hover, .btn--secondary:hover, .btn--ghost:hover { background: var(--accent); color: var(--foreground); }
+.btn--outline:active, .btn--secondary:active, .btn--ghost:active { background: var(--border); color: var(--foreground); }
 .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--input); overflow-wrap: anywhere; }
 .link:hover { text-decoration-color: currentColor; }
 
@@ -201,7 +204,7 @@ button.input { cursor: pointer; white-space: nowrap; overflow: hidden; text-over
 .equipment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 .equipment li { display: flex; align-items: center; gap: 12px; }
 .equipment .icon { color: var(--primary); }
-.card { padding: 24px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--background); }
+.card { padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
 .request { position: sticky; top: 96px; display: grid; gap: 16px; }
 .request__dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .request p { margin: 0; }
@@ -223,7 +226,7 @@ button.input { cursor: pointer; white-space: nowrap; overflow: hidden; text-over
 .lightbox__next { right: 12px; }
 
 /* Calendrier */
-.dpk { position: absolute; z-index: 80; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--background); box-shadow: 0 8px 24px rgb(20 21 17 / .12); font-size: .9375rem; }
+.dpk { position: absolute; z-index: 80; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); box-shadow: 0 8px 24px rgb(20 21 17 / .12); font-size: .9375rem; }
 .dpk__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
 .dpk__sum { flex: 0 1 150px; padding: 5px 12px; border: 1px solid var(--input); border-radius: var(--radius); background: none; text-align: left; cursor: pointer; }
 .dpk__sum small { display: block; font-size: .8125rem; color: var(--muted-foreground); }

@@ -11,19 +11,21 @@ import { bill, isGone, useCaisse } from "@/store";
 export function PaymentPlan({ stay }: { stay: Stay }) {
   const { article } = useCaisse();
   const open = useSheet();
-  const plan = schedule(stay, bill(stay, article));
+  const b = bill(stay, article), plan = schedule(stay, b);
+  // La note porte déjà le bouton quand il reste cette seule somme à encaisser sur place.
+  const onBill = (left: number) => stay.du <= TODAY && left === b.due;
   return (
     <Card>
       <CardHeader><CardTitle>Paiements</CardTitle></CardHeader>
       <Rows>
         {plan.map((d) => (
           <Row key={d.kind} title={`${d.label}, ${eur(d.amount)}`} detail={dueDetail(stay, d)} muted={d.state === "paid"}>
-            {d.state === "paid" ? "Payé" : isGone(stay) ? null : <DueActions stay={stay} due={d} />}
+            {d.state === "paid" ? "Payé" : isGone(stay) || onBill(d.left) ? null : <DueActions stay={stay} due={d} />}
           </Row>
         ))}
         {stay.annule && stay.annule.verse > 0 && <Row title={`Indemnité à verser, ${eur(stay.annule.verse)}`} detail="Annulé par l'Auberge" />}
       </Rows>
-      {!stay.reelle && !isGone(stay) && isDirect(stay) && <Button variant="ghost" className="mt-3 -ml-4" onClick={() => open({ kind: "cancel", stay })}>Annuler le séjour</Button>}
+      {!stay.reelle && !isGone(stay) && isDirect(stay) && <Button variant="ghost" className="mt-3 -ml-5" onClick={() => open({ kind: "cancel", stay })}>Annuler le séjour</Button>}
     </Card>
   );
 }

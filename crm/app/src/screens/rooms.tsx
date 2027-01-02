@@ -35,7 +35,7 @@ export function Rooms() {
           return (
             <Card key={r.id} className="flex flex-col">
               <CardHeader className="mb-0">
-                <CardTitle>{r.nom}</CardTitle>
+                <CardTitle>{r.nom}<span className="block text-base font-normal text-muted-foreground">{r.type}</span></CardTitle>
                 <Badge variant={isReady(h) ? "success" : count ? "warning" : "outline"}>{isReady(h) ? "Prête" : count ? "En cours" : "À faire"}</Badge>
               </CardHeader>
               <p className="text-muted-foreground">{s ? `${client(s.cl).nom}${s.au === TODAY ? ", part aujourd'hui" : ""}` : "Libre ce soir"}</p>

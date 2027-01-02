@@ -8,8 +8,9 @@
   ],
   "chambres": [
     {
-      "slug": "chambre-1-double-standard",
-      "nom": "Chambre 1",
+      "slug": "chambre-1-confort",
+      "numero": 1,
+      "nom": "Chambre Confort",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/studio-with-balcony/",
       "surface_m2": 28,
@@ -57,12 +58,12 @@
         "assets/photos/booking/double-standard/equipements-687907753.jpg",
         "assets/photos/booking/double-standard/equipements-687907771.jpg",
         "assets/photos/booking/double-standard/jardin-687907794.jpg"
-      ],
-      "type": "Double standard"
+      ]
     },
     {
-      "slug": "chambre-2-double-standard",
-      "nom": "Chambre 2",
+      "slug": "chambre-2-standard",
+      "numero": 2,
+      "nom": "Chambre Standard",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/copied-chambre-2-double-standard/",
       "surface_m2": 28,
@@ -112,12 +113,12 @@
         "assets/photos/booking/double-standard/equipements-687907753.jpg",
         "assets/photos/booking/double-standard/equipements-687907771.jpg",
         "assets/photos/booking/double-standard/jardin-687907794.jpg"
-      ],
-      "type": "Double standard"
+      ]
     },
     {
       "slug": "chambre-3-double-superieure-triple",
-      "nom": "Chambre 3",
+      "numero": 3,
+      "nom": "Chambre Double Supérieure / Triple",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/city-view-studio/",
       "surface_m2": 35,
@@ -130,8 +131,7 @@
       "equipements_hotel": [
         "Piscine extérieure",
         "Petit-déjeuner sur demande",
-        "Parking extérieur gratuit",
-        "Lit supplémentaire"
+        "Parking extérieur gratuit"
       ],
       "equipements": [
         "Climatisation",
@@ -170,12 +170,12 @@
         "assets/photos/booking/double-superieure/chambre-687908612.jpg",
         "assets/photos/booking/triple/salle-de-bains-687908870.jpg",
         "assets/photos/booking/triple/jardin-687908877.jpg"
-      ],
-      "type": "Double supérieure ou triple"
+      ]
     },
     {
       "slug": "chambre-4-double-superieure",
-      "nom": "Chambre 4",
+      "numero": 4,
+      "nom": "Chambre Double Supérieure",
       "categorie": "Double",
       "ancienne_url": "https://aubergedeloumede.com/room/studio-king/",
       "surface_m2": 30,
@@ -231,11 +231,69 @@
         "assets/photos/booking/double-superieure/jardin-687906145.jpg",
         "assets/photos/booking/double-superieure/plan-687908064.jpg",
         "assets/photos/booking/double-superieure/jardin-687908198.jpg"
+      ]
+    },
+    {
+      "slug": "suite-familiale",
+      "numero": 5,
+      "nom": "Suite Familiale",
+      "categorie": "Suite",
+      "ancienne_url": "https://aubergedeloumede.com/room/apartment-king/",
+      "surface_m2": 57,
+      "personnes_max": 4,
+      "lits": [
+        "Lit double 160 cm",
+        "Canapé-lit convertible 160 cm"
       ],
-      "type": "Double supérieure"
+      "description": "Le plus grand logement de l'Auberge : quatre personnes, un salon, une cuisine équipée et un canapé-lit de 160 cm. La terrasse privative regarde les vignes.",
+      "equipements_hotel": [
+        "Piscine extérieure",
+        "Petit-déjeuner sur demande",
+        "Parking extérieur gratuit"
+      ],
+      "equipements": [
+        "Climatisation",
+        "Cuisine équipée",
+        "TV",
+        "Wifi & Internet",
+        "Serviettes de bain",
+        "Terrasse",
+        "Machine à café",
+        "Sèche-cheveux",
+        "Produits d'accueil",
+        "Téléphone",
+        "Coffre-fort",
+        "Mini bar"
+      ],
+      "caracteristiques": [
+        "Surface : 57 m²",
+        "Lit double 160 cm",
+        "Coin salon avec canapé-lit convertible 160 cm",
+        "Terrasse privative avec vue sur les vignes",
+        "Vue sur les vignes et le jardin",
+        "Logement entièrement situé au rez-de-chaussée"
+      ],
+      "type_booking": "Suite avec Terrasse",
+      "photos_ancien_site": [
+        "2023/05/313A8442-01A8-4AC4-836C-F54A7C25D687_1_105_c.jpeg",
+        "2023/05/C36F00A5-DFD2-49E8-BBA7-D50B544674E1_1_105_c.jpeg",
+        "2023/05/F1562A10-9600-4F82-AC7C-761C135ED4FD_1_105_c.jpeg",
+        "2023/05/08854B69-053A-4F7C-89D4-B3C22F773F54_1_105_c.jpeg"
+      ],
+      "photos": [
+        "assets/photos/booking/suite-terrasse/salon-687912176.jpg",
+        "assets/photos/booking/suite-terrasse/salon-687912179.jpg",
+        "assets/photos/booking/suite-terrasse/salon-687912188.jpg",
+        "assets/photos/booking/suite-terrasse/chambre-687912189.jpg",
+        "assets/photos/booking/suite-terrasse/cuisine-687912187.jpg",
+        "assets/photos/booking/suite-terrasse/salle-de-bains-687912399.jpg",
+        "assets/photos/booking/suite-terrasse/salle-de-bains-687912400.jpg"
+      ],
+      "couverture": "assets/photos/booking/suite-terrasse/salon-687912176.jpg"
     },
     {
       "slug": "studio",
+      "numero": 6,
       "nom": "Studio",
       "categorie": "Studio",
       "ancienne_url": "https://aubergedeloumede.com/room/one-bed-apartment/",
@@ -282,11 +340,11 @@
         "assets/photos/booking/studio/divers-687909140.jpg",
         "assets/photos/booking/studio/salle-de-bains-687909141.jpg",
         "assets/photos/booking/studio/salon-687909142.jpg"
-      ],
-      "type": "Studio avec cuisine"
+      ]
     },
     {
       "slug": "suite-junior",
+      "numero": 7,
       "nom": "Suite Junior",
       "categorie": "Suite",
       "ancienne_url": "https://aubergedeloumede.com/room/terrace-apartment/",
@@ -340,66 +398,7 @@
         "assets/photos/booking/suite-junior/cuisine-687909937.jpg",
         "assets/photos/booking/suite-junior/jardin-687909999.jpg",
         "assets/photos/booking/suite-junior/jardin-687907154.jpg"
-      ],
-      "type": "Suite avec kitchenette"
-    },
-    {
-      "slug": "suite-de-l-oumede",
-      "nom": "Suite de l'Oumède",
-      "categorie": "Suite",
-      "ancienne_url": "https://aubergedeloumede.com/room/apartment-king/",
-      "surface_m2": 57,
-      "personnes_max": 4,
-      "lits": [
-        "Lit double 160 cm",
-        "Canapé-lit convertible 160 cm"
-      ],
-      "description": "Le plus grand logement de l'Auberge : quatre personnes, un salon, une cuisine équipée et un canapé-lit de 160 cm. La terrasse privative regarde les vignes.",
-      "equipements_hotel": [
-        "Piscine extérieure",
-        "Petit-déjeuner sur demande",
-        "Parking extérieur gratuit"
-      ],
-      "equipements": [
-        "Climatisation",
-        "Cuisine équipée",
-        "TV",
-        "Wifi & Internet",
-        "Serviettes de bain",
-        "Terrasse",
-        "Machine à café",
-        "Sèche-cheveux",
-        "Produits d'accueil",
-        "Téléphone",
-        "Coffre-fort",
-        "Mini bar"
-      ],
-      "caracteristiques": [
-        "Surface : 57 m²",
-        "Lit double 160 cm",
-        "Coin salon avec canapé-lit convertible 160 cm",
-        "Terrasse privative avec vue sur les vignes",
-        "Vue sur les vignes et le jardin",
-        "Logement entièrement situé au rez-de-chaussée"
-      ],
-      "type_booking": "Suite avec Terrasse",
-      "photos_ancien_site": [
-        "2023/05/313A8442-01A8-4AC4-836C-F54A7C25D687_1_105_c.jpeg",
-        "2023/05/C36F00A5-DFD2-49E8-BBA7-D50B544674E1_1_105_c.jpeg",
-        "2023/05/F1562A10-9600-4F82-AC7C-761C135ED4FD_1_105_c.jpeg",
-        "2023/05/08854B69-053A-4F7C-89D4-B3C22F773F54_1_105_c.jpeg"
-      ],
-      "photos": [
-        "assets/photos/booking/suite-terrasse/salon-687912176.jpg",
-        "assets/photos/booking/suite-terrasse/salon-687912179.jpg",
-        "assets/photos/booking/suite-terrasse/salon-687912188.jpg",
-        "assets/photos/booking/suite-terrasse/chambre-687912189.jpg",
-        "assets/photos/booking/suite-terrasse/cuisine-687912187.jpg",
-        "assets/photos/booking/suite-terrasse/salle-de-bains-687912399.jpg",
-        "assets/photos/booking/suite-terrasse/salle-de-bains-687912400.jpg"
-      ],
-      "couverture": "assets/photos/booking/suite-terrasse/salon-687912176.jpg",
-      "type": "Suite avec cuisine"
+      ]
     }
   ]
 }

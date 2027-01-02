@@ -102,7 +102,7 @@ export function StayScreen({ stay: s }: { stay: Stay }) {
               <Badge variant={status.variant} className="absolute top-3 left-3 px-3 py-1.5 text-base">{status.label}</Badge>
             </div>
             <div className="grid gap-5 p-5 sm:p-6">
-              <h2 className="text-xl font-semibold">{room.nom}</h2>
+              <h2 className="text-xl font-semibold">{room.nom}, {room.type}</h2>
               <Facts className="sm:grid-cols-4" items={[
                 ["Arrivée", <>{dayMonth(s.du)}<br />{s.reelle ?? s.prevue}</>],
                 ["Départ", <>{dayMonth(s.au)}<br />{s.parti ?? s.depart ?? "11:00"}</>],

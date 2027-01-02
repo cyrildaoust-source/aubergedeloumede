@@ -13,7 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { seasonOf, CATEGORIES, CITY_TAX, NOW, ROOMS, TODAY, type Category, type Client, type Dispute, type Request, type Season, type Stay, type Terms } from "@/data";
 import { cancellation, cashLimit, cashPaid, caseFile, depositOf, singlePayment, depositText, refundText, type CancelBy } from "@/payments";
 import { addDays, dayMonth, eur, nightsBetween, plural, range } from "@/lib/format";
-import { bill, isFree, isGone, roomOf, useCaisse } from "@/store";
+import { bill, isFree, isGone, nights, roomOf, useCaisse } from "@/store";
 
 type Open =
   | { kind: "booking"; room?: string; du?: string; request?: Request }
@@ -139,7 +139,7 @@ function Booking({ room, du: day, request, close }: { room?: string; du?: string
         <Field className="col-span-2">
           <FieldLabel htmlFor="room">Logement</FieldLabel>
           <NativeSelect id="room" value={roomId} onChange={(e) => setRoomId(e.target.value)}>
-            {ROOMS.map((x) => <option key={x.id} value={x.id}>{x.nom}, {eur(x.prix)} la nuit{n > 0 && !isFree(stays, x.id, du, au) ? " (occupé)" : ""}</option>)}
+            {ROOMS.map((x) => <option key={x.id} value={x.id}>{x.nom}, {x.type}, {eur(x.prix)} la nuit{n > 0 && !isFree(stays, x.id, du, au) ? " (occupé)" : ""}</option>)}
           </NativeSelect>
           <p role="status" className={`text-sm ${n > 0 && !clash ? "text-success" : "text-destructive"}`}>
             {n <= 0 ? "Le départ doit être après l'arrivée." : clash ? `Déjà réservé par ${client(clash.cl).nom} ${range(clash.du, clash.au)}.` : `Libre ces ${plural(n, "nuit")}.`}
@@ -197,12 +197,15 @@ function AddToBill({ stay, category, close }: { stay: Stay; category: Category }
         </ToggleGroup>
       </div>
       <div className="grid gap-2">
-        {catalogue[category].map((a) => (
-          <Button key={a.id} variant="outline" className="h-auto min-h-12 justify-between py-2 text-left font-normal whitespace-normal"
-            onClick={() => { commit(`${a.label} ajouté à la note`, withLine(stay, a.id, q)); close(); }}>
-            {a.label}<span className="shrink-0 text-muted-foreground tabular-nums">{a.prix ? eur(a.prix) : "Offert"}</span>
-          </Button>
-        ))}
+        {catalogue[category].map((a) => {
+          const days = a.parJour ? Math.max(1, nights(stay)) : 1;
+          return (
+            <Button key={a.id} variant="outline" className="h-auto min-h-12 justify-between py-2 text-left font-normal whitespace-normal"
+              onClick={() => { commit(`${a.label} ajouté à la note`, withLine(stay, a.id, q * days)); close(); }}>
+              {a.label}<span className="shrink-0 text-muted-foreground tabular-nums">{a.parJour ? `${eur(a.prix)} × ${plural(days, "jour")}` : a.prix ? eur(a.prix) : "Offert"}</span>
+            </Button>
+          );
+        })}
       </div>
     </>
   );

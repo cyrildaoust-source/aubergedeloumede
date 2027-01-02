@@ -165,13 +165,12 @@
     $('[data-sum="a"]', dp).textContent = st.a ? fmtShort(st.a) : t("Choisir", "Select");
     $('[data-sum="d"]', dp).textContent = st.d ? fmtShort(st.d) : t("Choisir", "Select");
     $$(".dpk__sum", dp).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === st.k); });
-    var info = $(".dpk__info", dp), sea = season(st.scope);
+    var info = $(".dpk__info", dp);
     if (st.a && st.d) { var n = nights(st.a, st.d); info.textContent = nn(n) + ", " + range(st.a, st.d); }
     else if (st.a) info.textContent = t("Choisissez maintenant votre date de départ.", "Now choose your check-out date.");
-    else info.textContent = t("Choisissez votre date d'arrivée. Ouvert du ", "Choose your check-in date. Open from ") + label(sea.open) + t(" au ", " to ") + label(sea.close) + ".";
+    else info.textContent = t("Choisissez votre date d'arrivée. Ouvert ", "Choose your check-in date. Open ") + st.scope.getAttribute("data-season").replace(/^D/, "d");
     $(".dpk__ok", dp).disabled = !(st.a && st.d);
   }
-  function label(md) { var p = md.split("-"); return (+p[1] === 1 && !EN ? "1er" : +p[1]) + " " + MONTHS[+p[0] - 1]; }
 
   function pick(v) {
     var s = season(st.scope);

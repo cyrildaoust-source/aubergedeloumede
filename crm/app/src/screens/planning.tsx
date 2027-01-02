@@ -38,7 +38,7 @@ export function Planning() {
         <Button onClick={() => open({ kind: "booking" })}><PlusIcon />Réserver</Button>
       </PageHeader>
       <div className="overflow-x-auto rounded-xl bg-card">
-        <div className="grid" style={{ gridTemplateColumns: `156px repeat(${span}, minmax(${span === 7 ? 84 : 64}px, 1fr))`, gridTemplateRows: `64px repeat(${ROOMS.length}, 60px)` }}>
+        <div className="grid" style={{ gridTemplateColumns: `${innerWidth < 768 ? 156 : 220}px repeat(${span}, minmax(${span === 7 ? 84 : 64}px, 1fr))`, gridTemplateRows: `64px repeat(${ROOMS.length}, 60px)` }}>
           <div className="sticky left-0 z-20 bg-card" style={{ gridArea: "1 / 1" }} />
           {days.map((d, i) => (
             <div key={d} className={cn("grid place-content-center justify-items-center text-sm text-muted-foreground tabular-nums", d === TODAY && "text-foreground")} style={{ gridArea: `1 / ${i + 2}` }}>
@@ -49,8 +49,8 @@ export function Planning() {
           {ROOMS.map((r, row) => (
             <Fragment key={r.id}>
               <div className="sticky left-0 z-20 grid content-center border-t bg-card pr-2 pl-4" style={{ gridArea: `${row + 2} / 1` }}>
-                <span className="font-medium whitespace-nowrap">{r.nom}</span>
-                <span className="text-sm text-muted-foreground tabular-nums">{eur(r.prix)}</span>
+                <span className="flex items-baseline justify-between gap-2"><span className="font-medium whitespace-nowrap">{r.nom}</span><span className="text-sm text-muted-foreground tabular-nums">{eur(r.prix)}</span></span>
+                <span className="truncate text-sm text-muted-foreground">{r.type}</span>
               </div>
               {days.map((d, i) => {
                 const style = { gridArea: `${row + 2} / ${i + 2}` }, look = cn("border-t", d === TODAY && "bg-muted");

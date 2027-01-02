@@ -21,13 +21,13 @@ fichiers, ou les recopiera directement dans les pages.
 
 | Logement | Surface | Couchage | Type Booking |
 |---|---|---|---|
-| Chambre 1 – Double Standard | 28 m² | Lit 180 | Chambre Double Standard |
-| Chambre 2 – Double Standard | 28 m² | Lit 160 | Chambre Double Standard |
-| Chambre 3 – Double Supérieure / Triple | 35 m² | Lit 180 + lit 90 | Chambre Triple |
-| Chambre 4 – Double Supérieure | 30 m² | Lit 180 | Chambre Double Supérieure |
-| Studio | 25 m² | Lit 160, cuisine équipée | Studio |
-| Suite Junior | 40 m² | Lit 160 + canapé-lit 140, kitchenette | Suite Junior - Vue sur Jardin |
-| Suite de L'Oumède | 57 m², jusqu'à 4 pers. | Lit 160 + canapé-lit 160, cuisine équipée | Suite avec Terrasse |
+| Chambre 1, Chambre Confort | 28 m² | Lit 180 | Chambre Double Standard |
+| Chambre 2, Chambre Standard | 28 m² | Lit 160 | Chambre Double Standard |
+| Chambre 3, Chambre Double Supérieure / Triple | 35 m² | Lit 180 + lit 90 | Chambre Triple |
+| Chambre 4, Chambre Double Supérieure | 30 m² | Lit 180 | Chambre Double Supérieure |
+| Chambre 5, Suite Familiale (avant : Suite de L'Oumède) | 57 m², jusqu'à 4 pers. | Lit 160 + canapé-lit 160, cuisine équipée | Suite avec Terrasse |
+| Chambre 6, Studio | 25 m² | Lit 160, cuisine équipée | Studio |
+| Chambre 7, Suite Junior | 40 m² | Lit 160 + canapé-lit 140, kitchenette | Suite Junior - Vue sur Jardin |
 
 ## Ce qui a été laissé de côté
 
@@ -42,7 +42,7 @@ avec du faux texte : elles n'ont pas été reprises.
 - **Photos** : les 45 photos de la fiche Booking sont dans `assets/photos/booking/`, rangées par type de
   chambre Booking. Les photos de l'ancien site n'ont jamais été archivées par la Wayback Machine : celles
   qui n'étaient pas aussi sur Booking (piscine, jardins, plage, marché, randonnée, logo) sont perdues.
-  Booking ne classe pas les Chambres 1 et 2 séparément, et n'a aucune photo de la Suite de L'Oumède
+  Booking ne classe pas les Chambres 1 et 2 séparément, et n'a aucune photo de la Suite Familiale
   et une seule de la Suite Junior. Le logo est aussi à fournir.
 - **Menu et prix du petit-déjeuner** : à intégrer plus tard, quand ils seront disponibles.
 - **Avis** : deux fautes de frappe ont été corrigées dans l'avis de Patrick (« spacieuse », « propriétaires »).

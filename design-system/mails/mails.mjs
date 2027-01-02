@@ -11,7 +11,7 @@ export const conditionsFor = (arrival = "") => (!/[a-zéû]{3}|\/\d/i.test(arriv
 
 export const FIELDS = [
   { key: "prénom", label: "Prénom du client", example: "Hélène" },
-  { key: "logement", label: "Logement", example: "Chambre 4" },
+  { key: "logement", label: "Logement", example: "Chambre Double Supérieure" },
   { key: "arrivée", label: "Arrivée", example: "mardi 18 août" },
   { key: "départ", label: "Départ", example: "samedi 22 août" },
   { key: "prix", label: "Prix du séjour", example: "880 €" },

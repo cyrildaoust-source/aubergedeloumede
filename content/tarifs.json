@@ -1,11 +1,11 @@
 {
-  "note": "Prix indicatifs. Source : Office de tourisme de Ramatuelle (fiche consultée le 18/11/2026) : nuitée de 370 à 1 650 €, petit-déjeuner 28 €, ouverture du 01/05 au 04/10/2026. TripAdvisor n'affiche pas de prix pour l'Auberge. Renseigner a_partir_de par logement pour un prix précis ; tant qu'une valeur vaut null, le site affiche le prix global.",
+  "note": "Prix indicatifs. Source : Office de tourisme de Ramatuelle (fiche consultée le 18/11/2026) : nuitée de 370 à 1 650 €, petit-déjeuner 28 €. TripAdvisor n'affiche pas de prix pour l'Auberge. Renseigner a_partir_de par logement pour un prix précis ; tant qu'une valeur vaut null, le site affiche le prix global.",
   "devise": "EUR",
   "chambres": {
-    "chambre-1-double-standard": {
+    "chambre-1-confort": {
       "a_partir_de": null
     },
-    "chambre-2-double-standard": {
+    "chambre-2-standard": {
       "a_partir_de": null
     },
     "chambre-3-double-superieure-triple": {
@@ -14,13 +14,13 @@
     "chambre-4-double-superieure": {
       "a_partir_de": null
     },
+    "suite-familiale": {
+      "a_partir_de": null
+    },
     "studio": {
       "a_partir_de": null
     },
     "suite-junior": {
-      "a_partir_de": null
-    },
-    "suite-de-l-oumede": {
       "a_partir_de": null
     }
   },
@@ -31,5 +31,10 @@
   },
   "a_partir_de_global": 370,
   "jusqu_a_global": 1650,
-  "saison": "du 1er mai au 4 octobre 2026"
+  "saison": {
+    "note": "Dates données par Cyril le 02/01/2027. La fermeture est à confirmer (autre date possible : 2027-10-03). Une fois la date sûre, corriger fermeture puis passer fermeture_confirmee à true : les textes français et anglais et le calendrier suivent.",
+    "ouverture": "2027-05-07",
+    "fermeture": "2027-09-26",
+    "fermeture_confirmee": false
+  }
 }

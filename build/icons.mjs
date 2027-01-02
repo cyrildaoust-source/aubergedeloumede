@@ -12,7 +12,7 @@ const MAP = {
   "Climatisation": "snow", "TV": "tv", "Wifi & Internet": "wifi", "Serviettes de bain": "towel", "Terrasse": "sun",
   "Sèche-cheveux": "wind", "Produits d'accueil": "soap", "Coffre-fort": "lock", "Mini bar": "fridge", "Téléphone": "telephone",
   "Machine à café": "coffee", "Bouilloire": "kettle", "Cuisine équipée": "kitchen", "Kitchenette": "kitchen",
-  "Piscine extérieure": "pool", "Petit-déjeuner sur demande": "breakfast", "Parking extérieur gratuit": "parking", "Lit supplémentaire": "bed", "Canapé": "sofa", "Canapé-lit": "sofa",
+  "Piscine extérieure": "pool", "Petit-déjeuner sur demande": "breakfast", "Parking extérieur gratuit": "parking", "Canapé": "sofa", "Canapé-lit": "sofa",
 };
 export const iconFor = (label) => MAP[label] || "check";
 

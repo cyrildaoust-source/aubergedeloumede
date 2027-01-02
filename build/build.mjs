@@ -71,7 +71,7 @@ const viewOf = (room) => {
   return raw.replace(/^Terrasse privative avec /, "").replace(/^vue/, "Vue");
 };
 const groundFloor = (room) => room.caracteristiques.some((c) => /rez-de-chaussée/.test(c));
-const nameWithType = (room) => (/^Chambre/.test(room.nom) ? `${room.nom}, ${lower(room.type)}` : room.nom);
+const numberOf = (room) => `Chambre ${room.numero}`;
 const priceOf = (room) => (SHOW_PRICES ? rates.chambres[room.slug]?.a_partir_de ?? rates.a_partir_de_global : null);
 
 /* ---------- Gabarit ---------- */
@@ -168,11 +168,19 @@ const footer = (base, page) => `<footer class="footer">
 
 /* ---------- Dates et voyageurs ---------- */
 const viewFrom = (r) => esc(viewOf(r).replace(/^Vue sur /, "").replace(/^l/, "L"));
-const SEASON = 'data-dp data-open="05-01" data-close="10-04"';
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const { ouverture, fermeture, fermeture_confirmee } = rates.saison;
+const dayMonth = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${d === 1 ? "1er" : d} ${MONTHS[m - 1]}`; };
+// Tant que la fermeture n'est pas confirmée, le site dit « fin septembre » et non le jour exact.
+const roughly = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${d <= 10 ? "début" : d <= 20 ? "mi" : "fin"} ${MONTHS[m - 1]}`.replace("mi ", "mi-"); };
+const SEASON_TEXT = fermeture_confirmee
+  ? `Du ${dayMonth(ouverture)} au ${dayMonth(fermeture)} ${fermeture.slice(0, 4)}.`
+  : `Du ${dayMonth(ouverture)} à ${roughly(fermeture)} ${fermeture.slice(0, 4)}. La date de fermeture reste à confirmer.`;
+const SEASON = `data-dp data-open="${ouverture.slice(5)}" data-close="${fermeture.slice(5)}" data-season="${SEASON_TEXT}"`;
 const dateField = (id, which, label) => `<div class="field"><span class="label" id="${id}-l">${label}</span><button type="button" class="input" id="${id}" data-dp-open="${which}" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span id="${id}-v" data-dp-val="${which}">Choisir une date</span></button><p class="err">${which === "a" ? "Choisissez une date d'arrivée." : "Choisissez une date de départ après l'arrivée."}</p></div>`;
 const DATE_INPUTS = '<input type="hidden" name="arrivee"><input type="hidden" name="depart">';
 const guestsField = (id, max = 4) => `<div class="field"><label class="label" for="${id}">Voyageurs</label><select class="input" id="${id}" name="personnes">${Array.from({ length: max }, (_, i) => i + 1).map((n) => `<option value="${n}"${n === 2 ? " selected" : ""}>${n} ${n > 1 ? "voyageurs" : "voyageur"}</option>`).join("")}</select></div>`;
-const roomField = (id) => `<div class="field"><label class="label" for="${id}">Logement</label><select class="input" id="${id}" name="chambre"><option value="">Conseillez-moi</option>${ROOMS.map((r) => `<option value="${r.slug}">${esc(nameWithType(r))} (${r.personnes_max} pers.)</option>`).join("")}</select></div>`;
+const roomField = (id) => `<div class="field"><label class="label" for="${id}">Logement</label><select class="input" id="${id}" name="chambre"><option value="">Conseillez-moi</option>${ROOMS.map((r) => `<option value="${r.slug}">${esc(r.nom)} (${r.personnes_max} pers.)</option>`).join("")}</select></div>`;
 const BREAKFAST_PRICE = SHOW_PRICES ? rates.petit_dejeuner.prix_par_personne : 0;
 const breakfastField = (id) => `<label class="check" for="${id}"><input type="checkbox" id="${id}" name="petitdej" value="1" data-bf="${BREAKFAST_PRICE}"><span>Ajouter le petit-déjeuner${BREAKFAST_PRICE ? ` (${BREAKFAST_PRICE} € par personne et par jour)` : ""}<small data-bf-total></small></span></label>`;
 
@@ -187,7 +195,7 @@ const pageHead = (label, title, lead) => `<div class="wrap pagehead">
 const roomCard = (room, base) => `<article class="room">
   ${photo(base, COVERS.get(room.slug), `${room.nom}, Auberge de l'Oumède`, { sizes: "(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" })}
   <h3><a href="${base}chambres/${room.slug}.html">${esc(room.nom)}</a></h3>
-  <p>${esc(room.type)}</p>
+  <p>${esc([numberOf(room), ...(kitchenOf(room) ? [lower(kitchenOf(room))] : [])].join(", "))}</p>
   <p><span>${room.surface_m2} m²</span>, <span>${room.personnes_max} personnes</span></p>
   ${SHOW_PRICES ? `<p>Dès ${priceOf(room)} € la nuit</p>` : ""}
 </article>`;
@@ -201,12 +209,14 @@ const quotesBlock = () => `<div class="quotes">${QUOTES.map((name) => allQuotes.
   <p class="muted">Avis publiés sur Booking.com, où l'Auberge est notée ${num(booking.note_globale)} sur 10 pour ${booking.nombre_avis} avis (relevé le 18 novembre 2026). <a class="link" href="${BOOKING_URL}#tab-reviews" target="_blank" rel="noopener">Lire tous les avis</a></p>`;
 
 const RULES = [
-  ["Ouverture", `${lower(rates.saison).replace(/^du/, "Du")}.`],
+  ["Ouverture", SEASON_TEXT],
   ["Arrivée", "De 16h à 20h. Nous ne pouvons pas vous accueillir après 20h : prévenez-nous de votre heure d'arrivée."],
   ["Départ", "De 8h30 à 11h."],
   ["À l'arrivée", "Une pièce d'identité avec photo et une carte de crédit vous sont demandées."],
-  ["Enfants", "Bienvenus. À partir de 2 ans, ils paient le tarif adulte. Il n'y a ni lit d'appoint ni lit bébé."],
-  ["Animaux", "Ils ne sont pas admis."],
+  ["Enfants", esc(rules.enfants)],
+  ["Lit bébé", esc(rules.lit_bebe)],
+  ["Lit d'appoint", esc(rules.lit_appoint)],
+  ["Animaux", esc(rules.animaux)],
   ["Calme", "Pas de bruit de 23h à 7h. Les fêtes et événements ne sont pas autorisés."],
 ];
 const list = (rows, cls = "specs") => `<dl class="${cls}">${rows.map(([term, detail]) => `<div><dt>${term}</dt><dd>${detail}</dd></div>`).join("")}</dl>`;
@@ -250,7 +260,7 @@ const lodgingLd = {
   description: "Hôtel de charme avec piscine chauffée à Ramatuelle, à 6 km de Saint-Tropez et 1 km de la plage de Pampelonne.",
   telephone: contact.telephone, email: contact.email, image: `${SITE_URL}/${PHOTO.hero}`,
   address: { "@type": "PostalAddress", streetAddress: contact.adresse, postalCode: contact.code_postal, addressLocality: contact.ville, addressCountry: "FR" },
-  checkinTime: "16:00", checkoutTime: "11:00", petsAllowed: false, numberOfRooms: ROOMS.length, sameAs: [contact.instagram, BOOKING_URL],
+  checkinTime: "16:00", checkoutTime: "11:00", petsAllowed: true, numberOfRooms: ROOMS.length, sameAs: [contact.instagram, BOOKING_URL],
   amenityFeature: services.points_forts.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
 };
 const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) };
@@ -343,6 +353,7 @@ function roomPage(room) {
   const shown = photos.slice(0, photos.length >= 5 ? 5 : 3);
   const others = ROOMS.filter((r) => r !== room).sort((a, b) => Math.abs(a.surface_m2 - room.surface_m2) - Math.abs(b.surface_m2 - room.surface_m2)).slice(0, 4);
   const specs = [
+    ["Numéro", numberOf(room)],
     ["Surface", `${room.surface_m2} m²`],
     ["Personnes", String(room.personnes_max)],
     ["Couchage", room.lits.join("<br>")],
@@ -350,11 +361,11 @@ function roomPage(room) {
     ["Vue", viewFrom(room)],
     ...(groundFloor(room) ? [["Étage", "Rez-de-chaussée"]] : []),
   ];
-  const equipment = [...new Set([...room.equipements, ...room.equipements_hotel])].filter((e) => e !== "Terrasse" && e !== "Lit supplémentaire");
+  const equipment = [...new Set([...room.equipements, ...room.equipements_hotel])].filter((e) => e !== "Terrasse");
   return layout({
     page: `chambres/${room.slug}.html`, base, ogImage: photos[0],
     requestHref: `contact.html?chambre=${room.slug}`,
-    title: `${nameWithType(room)}, ${room.surface_m2} m² avec terrasse | Auberge de l'Oumède, Ramatuelle`,
+    title: `${room.nom}, ${room.surface_m2} m² avec terrasse | Auberge de l'Oumède, Ramatuelle`,
     desc: room.description,
     jsonld: {
       "@context": "https://schema.org", "@type": "HotelRoom", name: room.nom, description: room.description,
@@ -449,7 +460,7 @@ const contactPage = () => layout({
     <div class="field"><label class="label" for="c-n">Nom et prénom</label><input class="input" id="c-n" name="nom" autocomplete="name" required><p class="err">Indiquez votre nom.</p></div>
     <div class="field"><label class="label" for="c-e">E-mail</label><input class="input" id="c-e" type="email" name="email" autocomplete="email" required><p class="err">Indiquez un e-mail valide.</p></div>
     <div class="field full"><label class="label" for="c-t">Téléphone (facultatif)</label><input class="input" id="c-t" type="tel" name="tel" autocomplete="tel"></div>
-    <div class="field full"><label class="label" for="c-m">Message (facultatif)</label><textarea class="input" id="c-m" name="message" rows="4" aria-describedby="c-mh"></textarea><p class="muted" id="c-mh">Votre heure d'arrivée, par exemple, ou une plage à réserver.</p></div>
+    <div class="field full"><label class="label" for="c-m">Message (facultatif)</label><textarea class="input" id="c-m" name="message" rows="4" aria-describedby="c-mh"></textarea><p class="muted" id="c-mh">Par exemple votre heure d'arrivée, un lit bébé, un chien ou une plage à réserver.</p></div>
     <div class="full">${breakfastField("c-pd")}</div>
     <p class="full form__summary" aria-live="polite" hidden></p>
     <div class="full"><button class="btn btn--lg" type="submit">${CTA}</button></div>

@@ -9,11 +9,19 @@ DICT = json.loads((ROOT / "content/en.json").read_text())
 T = {k: v for k, v in DICT.items() if not k.startswith("_")}
 PAGES = sorted(str(p.relative_to(ROOT)) for p in list(ROOT.glob("*.html")) + list(ROOT.glob("chambres/*.html")))
 PAGESET = set(PAGES)
-ATTRS = ("alt", "aria-label", "placeholder", "title", "data-label", "data-empty")
+ATTRS = ("alt", "aria-label", "placeholder", "title", "data-label", "data-empty", "data-season")
 META = re.compile(r'(<meta (?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description|image:alt)") content=")([^"]*)(")')
 missing, used = {}, {"_note"}
 
+MONTHS = dict(zip("janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+                  "January February March April May June July August September October November December".split()))
+PART = {"début ": "early ", "mi-": "mid-", "fin ": "late "}
+
 RULES = [
+    (re.compile(r"^Du (\d+)(?:er)? (\w+) au (\d+)(?:er)? (\w+) (\d{4})\.$"), lambda m: f"{m[1]} {MONTHS[m[2]]} to {m[3]} {MONTHS[m[4]]} {m[5]}."),
+    (re.compile(r"^Du (\d+)(?:er)? (\w+) à (début |mi-|fin )(\w+) (\d{4})\. La date de fermeture reste à confirmer\.$"),
+     lambda m: f"{m[1]} {MONTHS[m[2]]} to {PART[m[3]]}{MONTHS[m[4]]} {m[5]}. The closing date is still to be confirmed."),
+    (re.compile(r"^Chambre (\d)(?:, (.+))?$"), lambda m: f"Room {m[1]}" + (f", {tr(m[2])}" if m[2] else "")),
     (re.compile(r"^Agrandir la photo (\d+) sur (\d+)$"), lambda m: f"Enlarge photo {m[1]} of {m[2]}"),
     (re.compile(r"^Voir les (\d+) photos$"), lambda m: f"See all {m[1]} photos"),
     (re.compile(r"^Photos : (.+)$"), lambda m: f"Photos: {tr(m[1])}"),

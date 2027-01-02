@@ -1,7 +1,7 @@
 # Informations à fournir
 
 Ce qu'il manque pour finir le site. Envoyez-les dans la conversation du projet ; chaque ligne indique où l'information sera saisie.
-Dernière mise à jour : 29 décembre 2026.
+Dernière mise à jour : 2 janvier 2027.
 
 ## 0. Conditions affichées avant l'envoi d'une demande (le plus important)
 
@@ -15,9 +15,9 @@ Saisie : `content/infos-pratiques.json` → `delai_reponse`, `acompte`, `annulat
 
 ## Saison 2027
 
-Le site annonce une ouverture du 1er mai au 4 octobre 2026. Donner les dates de 2027.
+Ouverture le 7 mai 2027. **Date de fermeture à confirmer** : 26 septembre ou 3 octobre. En attendant, le site dit « fin septembre, à confirmer » et le calendrier s'arrête au 26 septembre.
 
-Saisie : `content/tarifs.json`, puis `SEASON` dans `build/build.mjs` pour le calendrier.
+Saisie : `content/tarifs.json` → `saison` (`fermeture`, puis `fermeture_confirmee` à `true`).
 
 ## 1. Tarifs par logement
 
@@ -26,13 +26,13 @@ Un prix « à partir de » par nuit suffit (basse saison), et si possible le pri
 
 | Logement | À partir de (€ / nuit) | Haute saison (€ / nuit) |
 |---|---|---|
-| Chambre 1, Double Standard | | |
-| Chambre 2, Double Standard | | |
-| Chambre 3, Double Supérieure / Triple | | |
-| Chambre 4, Double Supérieure | | |
-| Studio | | |
-| Suite Junior | | |
-| Suite de L'Oumède | | |
+| Chambre 1, Chambre Confort | | |
+| Chambre 2, Chambre Standard | | |
+| Chambre 3, Chambre Double Supérieure / Triple | | |
+| Chambre 4, Chambre Double Supérieure | | |
+| Chambre 5, Suite Familiale | | |
+| Chambre 6, Studio | | |
+| Chambre 7, Suite Junior | | |
 
 Saisie : `content/tarifs.json` → `chambres.<logement>.a_partir_de`.
 

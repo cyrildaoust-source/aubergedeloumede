@@ -2,8 +2,8 @@
   "note": "Les photos du dépôt viennent de la fiche Booking (à la plus grande taille que Booking fournit, jusqu’à 3000 px), rangées par type de chambre Booking dans assets/photos/booking/. Les photos de l'ancien site n'ont jamais été archivées par la Wayback Machine : seules celles qui étaient aussi sur Booking ont pu être récupérées.",
   "correspondance_types_booking": {
     "Chambre Double Standard": [
-      "chambre-1-double-standard",
-      "chambre-2-double-standard"
+      "chambre-1-confort",
+      "chambre-2-standard"
     ],
     "Chambre Double Supérieure": [
       "chambre-4-double-superieure"
@@ -18,7 +18,7 @@
       "suite-junior"
     ],
     "Suite avec Terrasse": [
-      "suite-de-l-oumede"
+      "suite-familiale"
     ]
   },
   "photos_booking": [
@@ -597,7 +597,7 @@
     {
       "fichier": "2023/05/chambre-double-standard-oumede-ramatuelle.jpg",
       "utilise_pour": [
-        "chambre:chambre-1-double-standard"
+        "chambre:chambre-1-confort"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/chambre-double-standard-oumede-ramatuelle.jpg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -605,7 +605,7 @@
     {
       "fichier": "2023/05/F284F394-EFA6-437C-BB5B-FF1357ABD78F_1_105_c-1.jpeg",
       "utilise_pour": [
-        "chambre:chambre-1-double-standard",
+        "chambre:chambre-1-confort",
         "chambre:chambre-3-double-superieure-triple"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/F284F394-EFA6-437C-BB5B-FF1357ABD78F_1_105_c-1.jpeg",
@@ -614,7 +614,7 @@
     {
       "fichier": "2026/05/chambre2-ramatuelle-oumede.jpg",
       "utilise_pour": [
-        "chambre:chambre-2-double-standard"
+        "chambre:chambre-2-standard"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2026/05/chambre2-ramatuelle-oumede.jpg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -622,7 +622,7 @@
     {
       "fichier": "2026/05/chambre2-oumede.jpg",
       "utilise_pour": [
-        "chambre:chambre-2-double-standard"
+        "chambre:chambre-2-standard"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2026/05/chambre2-oumede.jpg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -630,7 +630,7 @@
     {
       "fichier": "2026/05/chambre2.jpg",
       "utilise_pour": [
-        "chambre:chambre-2-double-standard"
+        "chambre:chambre-2-standard"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2026/05/chambre2.jpg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -638,7 +638,7 @@
     {
       "fichier": "2026/05/chambre2-oumede-sdb.jpg",
       "utilise_pour": [
-        "chambre:chambre-2-double-standard"
+        "chambre:chambre-2-standard"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2026/05/chambre2-oumede-sdb.jpg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -767,7 +767,7 @@
     {
       "fichier": "2023/05/313A8442-01A8-4AC4-836C-F54A7C25D687_1_105_c.jpeg",
       "utilise_pour": [
-        "chambre:suite-de-l-oumede"
+        "chambre:suite-familiale"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/313A8442-01A8-4AC4-836C-F54A7C25D687_1_105_c.jpeg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -775,7 +775,7 @@
     {
       "fichier": "2023/05/C36F00A5-DFD2-49E8-BBA7-D50B544674E1_1_105_c.jpeg",
       "utilise_pour": [
-        "chambre:suite-de-l-oumede"
+        "chambre:suite-familiale"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/C36F00A5-DFD2-49E8-BBA7-D50B544674E1_1_105_c.jpeg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -783,7 +783,7 @@
     {
       "fichier": "2023/05/F1562A10-9600-4F82-AC7C-761C135ED4FD_1_105_c.jpeg",
       "utilise_pour": [
-        "chambre:suite-de-l-oumede"
+        "chambre:suite-familiale"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/F1562A10-9600-4F82-AC7C-761C135ED4FD_1_105_c.jpeg",
       "recupere": "non (jamais archivé par la Wayback Machine)"
@@ -791,7 +791,7 @@
     {
       "fichier": "2023/05/08854B69-053A-4F7C-89D4-B3C22F773F54_1_105_c.jpeg",
       "utilise_pour": [
-        "chambre:suite-de-l-oumede"
+        "chambre:suite-familiale"
       ],
       "url_wayback": "https://web.archive.org/web/20260610055422im_/https://aubergedeloumede.com/wp-content/uploads/2023/05/08854B69-053A-4F7C-89D4-B3C22F773F54_1_105_c.jpeg",
       "recupere": "non (jamais archivé par la Wayback Machine)"

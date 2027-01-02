@@ -31,7 +31,7 @@ function RequestCard({ request: r }: { request: Request }) {
       <ul className="grid gap-2">
         <li className={fact}><CalendarIcon aria-hidden /><span className="first-letter:uppercase">{range(r.du, r.au)}, {plural(nightsBetween(r.du, r.au), "nuit")}</span></li>
         <li className={fact}><UsersIcon aria-hidden />{people(r.ad, r.enf)}{r.ages ? ` (${r.ages})` : ""}</li>
-        <li className={fact}><BedDoubleIcon aria-hidden />{wanted ? wanted.nom : plural(free.length, "logement libre", "logements libres")}{wanted && r.status === "new" && <Badge variant={ok ? "success" : "warning"}>{ok ? "Libre" : "Déjà prise"}</Badge>}</li>
+        <li className={fact}><BedDoubleIcon aria-hidden />{wanted ? `${wanted.nom}, ${wanted.type}` : plural(free.length, "logement libre", "logements libres")}{wanted && r.status === "new" && <Badge variant={ok ? "success" : "warning"}>{ok ? "Libre" : "Déjà prise"}</Badge>}</li>
       </ul>
       {r.status === "new" ? (
         <div className="flex flex-wrap gap-2">

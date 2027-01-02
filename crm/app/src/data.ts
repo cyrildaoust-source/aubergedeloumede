@@ -3,7 +3,8 @@ import { addDays } from "@/lib/format";
 export type Source = "booking" | "airbnb" | "site" | "tel";
 export type Category = "pdj" | "minibar" | "activites" | "extras";
 export type Room = { id: string; nom: string; type: string; prix: number };
-export type Article = { id: string; label: string; prix: number; unit?: string; partenaire?: string; com?: string };
+/** `parJour` : la quantité est multipliée par la durée du séjour. */
+export type Article = { id: string; label: string; prix: number; unit?: string; parJour?: boolean; partenaire?: string; com?: string };
 export type Client = {
   id: string; nom: string; sejours: number; total: number; prefs: string[]; refus: string[]; acc: string[];
   avec?: string; pays?: string; langue?: string; email?: string; tel?: string; occasion?: string; notes?: string; allergie?: string;
@@ -50,13 +51,13 @@ export const CATEGORIES: Record<Category, string> = { pdj: "Petit-déjeuner", mi
 export const CHECKS: [Check, string][] = [["draps", "Draps changés"], ["serv", "Serviettes changées"], ["mini", "Minibar vérifié"]];
 
 export const ROOMS: Room[] = [
-  { id: "c1", nom: "Chambre 1", type: "Double Standard", prix: 180 },
-  { id: "c2", nom: "Chambre 2", type: "Double Standard", prix: 180 },
+  { id: "c1", nom: "Chambre 1", type: "Confort", prix: 180 },
+  { id: "c2", nom: "Chambre 2", type: "Standard", prix: 180 },
   { id: "c3", nom: "Chambre 3", type: "Double Supérieure / Triple", prix: 230 },
   { id: "c4", nom: "Chambre 4", type: "Double Supérieure", prix: 220 },
-  { id: "st", nom: "Studio", type: "Studio avec cuisine", prix: 240 },
-  { id: "sj", nom: "Suite Junior", type: "Suite", prix: 290 },
-  { id: "so", nom: "Suite de l'Oumède", type: "Suite avec cuisine", prix: 390 }
+  { id: "so", nom: "Chambre 5", type: "Suite Familiale", prix: 390 },
+  { id: "st", nom: "Chambre 6", type: "Studio", prix: 240 },
+  { id: "sj", nom: "Chambre 7", type: "Suite Junior", prix: 290 }
 ];
 export const CATALOGUE: Record<Category, Article[]> = {
   pdj: [
@@ -81,9 +82,11 @@ export const CATALOGUE: Record<Category, Article[]> = {
     { id: "early", label: "Arrivée anticipée (dès 11 h)", prix: 30 },
     { id: "late", label: "Départ tardif (jusqu'à 15 h)", prix: 30 },
     { id: "fleurs", label: "Bouquet et bouteille en chambre", prix: 55, unit: "séjour en amoureux, anniversaire" },
-    { id: "panier", label: "Panier du marché et recette de la maison", prix: 69, unit: "dîner pour 2, Studio et Suite (cuisine)" },
-    { id: "courses", label: "Courses livrées avant l'arrivée", prix: 25, unit: "service, en plus du montant des courses, Studio et Suite" },
-    { id: "lit", label: "Lit bébé (0 à 2 ans), sur demande", prix: 0 }
+    { id: "panier", label: "Panier du marché et recette de la maison", prix: 69, unit: "dîner pour 2, Studio et Suite Familiale (cuisine)" },
+    { id: "courses", label: "Courses livrées avant l'arrivée", prix: 25, unit: "service, en plus du montant des courses, Studio et Suite Familiale" },
+    { id: "lit", label: "Lit bébé (0 à 2 ans)", prix: 0, unit: "sur demande, selon disponibilité" },
+    { id: "petitchien", label: "Petit chien", prix: 30, unit: "par animal et par jour", parJour: true },
+    { id: "grandchien", label: "Grand chien", prix: 60, unit: "par animal et par jour", parJour: true }
   ]
 };
 
@@ -105,7 +108,7 @@ export const CLIENTS: Client[] = [
 /** Séjours d'avant la caisse. */
 export const PAST_STAYS: Record<string, { mois: string; room: string; nuits: number; total: number }[]> = {
   lefevre: [{ mois: "Août 2025", room: "Chambre 4", nuits: 5, total: 2160 }, { mois: "Juillet 2024", room: "Chambre 4", nuits: 6, total: 2480 }],
-  dubois: [{ mois: "Septembre 2025", room: "Suite Junior", nuits: 6, total: 2210 }],
+  dubois: [{ mois: "Septembre 2025", room: "Chambre 7", nuits: 6, total: 2210 }],
 };
 
 const RAW: (Omit<Stay, "lignes" | "ref"> & { lignes: [string, number, string][] })[] = [
@@ -166,7 +169,7 @@ export const DISPUTES: Dispute[] = [
 export const HOUSEKEEPING: Record<string, Housekeeping> = {
   c1: { draps: true, serv: true, mini: true, note: "Prête pour Julie Martin" },
   c2: { draps: true, serv: true, mini: true, note: "Libre jusqu'au 18" },
-  c3: { draps: true, serv: true, mini: true, note: "Lit d'appoint installé" },
+  c3: { draps: true, serv: true, mini: true, note: "Lit simple fait pour Giulia" },
   c4: { draps: false, serv: false, mini: false, note: "Recouche, draps prévus aujourd'hui" },
   st: { draps: false, serv: false, mini: false, note: "Départ Weber à 11 h, à refaire en entier" },
   sj: { draps: false, serv: false, mini: false, note: "Recouche, après 11 h (préférence cliente)" },

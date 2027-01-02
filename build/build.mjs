@@ -37,7 +37,8 @@ const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const stay = (name) => `assets/photos/booking/${name}.jpg`;
 const PHOTO = {
   hero: stay("etablissement/piscine-868871279"),
-  terrace: stay("double-superieure/jardin-687908198"),
+  treille: stay("double-superieure/jardin-687908198"),
+  terrace: stay("suite-junior/jardin-687907154"),
   breakfastTable: stay("etablissement/petit-dejeuner-687906421"),
   view: stay("etablissement/environs-687906143"),
   pergola: stay("etablissement/jardin-687907000"),
@@ -101,7 +102,7 @@ function layout({ title, desc, base = "", body, page, jsonld, requestHref = "con
 <link rel="alternate" hreflang="fr" href="${SITE_URL}/${canonical}">
 <link rel="alternate" hreflang="en" href="${SITE_URL}/en/${canonical}">
 <link rel="alternate" hreflang="x-default" href="${SITE_URL}/${canonical}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#dbc4a0">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Auberge de l'Oumède">
@@ -162,7 +163,7 @@ const footer = (base, page) => `<footer class="footer">
     <ul>
       ${NAV.map(([href, label]) => `<li><a class="link" href="${base}${href}">${label}</a></li>`).join("")}
     </ul>
-    <div class="footer__legal"><span>${esc(site.pied_de_page)}</span><a class="link" href="${base}mentions-legales.html">Mentions légales</a><span class="langs"><span aria-current="true">Français</span> · <a data-switch href="${base}en/${page}" hreflang="en" lang="en">English</a></span></div>
+    <div class="footer__legal"><span>${esc(site.pied_de_page)}</span><a class="link" href="${base}mentions-legales.html">Mentions légales</a><a class="link" href="${BOOKING_URL}#tab-reviews" target="_blank" rel="noopener">Avis Booking.com</a><span class="langs"><span aria-current="true">Français</span> · <a data-switch href="${base}en/${page}" hreflang="en" lang="en">English</a></span></div>
   </div>
 </footer>`;
 
@@ -180,17 +181,21 @@ const SEASON = `data-dp data-open="${ouverture.slice(5)}" data-close="${fermetur
 const dateField = (id, which, label) => `<div class="field"><span class="label" id="${id}-l">${label}</span><button type="button" class="input" id="${id}" data-dp-open="${which}" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span id="${id}-v" data-dp-val="${which}">Choisir une date</span></button><p class="err">${which === "a" ? "Choisissez une date d'arrivée." : "Choisissez une date de départ après l'arrivée."}</p></div>`;
 const DATE_INPUTS = '<input type="hidden" name="arrivee"><input type="hidden" name="depart">';
 const guestsField = (id, max = 4) => `<div class="field"><label class="label" for="${id}">Voyageurs</label><select class="input" id="${id}" name="personnes">${Array.from({ length: max }, (_, i) => i + 1).map((n) => `<option value="${n}"${n === 2 ? " selected" : ""}>${n} ${n > 1 ? "voyageurs" : "voyageur"}</option>`).join("")}</select></div>`;
-const roomField = (id) => `<div class="field"><label class="label" for="${id}">Logement</label><select class="input" id="${id}" name="chambre"><option value="">Conseillez-moi</option>${ROOMS.map((r) => `<option value="${r.slug}">${esc(r.nom)} (${r.personnes_max} pers.)</option>`).join("")}</select></div>`;
+const roomField = (id) => `<div class="field"><label class="label" for="${id}">Logement</label><select class="input" id="${id}" name="chambre"><option value="">Conseillez-moi</option>${ROOMS.map((r) => `<option value="${r.slug}" data-max="${r.personnes_max}">${esc(r.nom)} (${r.personnes_max} pers.)</option>`).join("")}</select></div>`;
+// Quatre voyageurs : un seul logement convient, le formulaire le choisit et le dit (assets/js/main.js).
+const ROOM_HINT = '<p class="hint full" data-room-hint aria-live="polite" hidden></p>';
 const BREAKFAST_PRICE = SHOW_PRICES ? rates.petit_dejeuner.prix_par_personne : 0;
 const breakfastField = (id) => `<label class="check" for="${id}"><input type="checkbox" id="${id}" name="petitdej" value="1" data-bf="${BREAKFAST_PRICE}"><span>Ajouter le petit-déjeuner${BREAKFAST_PRICE ? ` (${BREAKFAST_PRICE} € par personne et par jour)` : ""}<small data-bf-total></small></span></label>`;
 
 /* ---------- Blocs ---------- */
 const crumbs = (base, ...trail) => `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="${base}index.html">Accueil</a>${trail.map(([label, href]) => ` / ${href ? `<a href="${base}${href}">${label}</a>` : `<span aria-current="page">${label}</span>`}`).join("")}</nav>`;
-const pageHead = (label, title, lead) => `<div class="wrap pagehead">
+// Le mur de la maison avec l'ombre des feuilles : l'accueil et le haut de chaque page.
+const shade = (base) => `<img class="feuilles" src="${base}assets/img/ombre.webp" width="1100" height="688" alt="" fetchpriority="low">`;
+const wallHead = (base, inner) => `<div class="ombre tete">${shade(base)}<div class="wrap pagehead">${inner}</div></div>`;
+const pageHead = (label, title, lead) => wallHead("", `
   ${crumbs("", [label])}
-  <h1>${esc(title)}</h1>
-  <p class="lead">${esc(lead)}</p>
-</div>`;
+  <h1>${esc(title)}</h1>${lead ? `\n  <p class="lead">${esc(lead)}</p>` : ""}
+`);
 
 const roomCard = (room, base) => `<article class="room">
   ${photo(base, COVERS.get(room.slug), `${room.nom}, Auberge de l'Oumède`, { sizes: "(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" })}
@@ -206,53 +211,46 @@ const quotesBlock = () => `<div class="quotes">${QUOTES.map((name) => allQuotes.
     <blockquote${q.langue ? ` lang="${q.langue}"` : ""}>${q.langue === "en" ? `“${esc(q.texte)}”` : `« ${esc(q.texte)} »`}</blockquote>
     <figcaption>${q.auteur}${q.pays ? `, ${q.pays}` : ""}</figcaption>
   </figure>`).join("")}</div>
-  <p class="muted">Avis publiés sur Booking.com, où l'Auberge est notée ${num(booking.note_globale)} sur 10 pour ${booking.nombre_avis} avis (relevé le 18 novembre 2026). <a class="link" href="${BOOKING_URL}#tab-reviews" target="_blank" rel="noopener">Lire tous les avis</a></p>`;
+  <p>Noté ${num(booking.note_globale)} sur 10 par ${booking.nombre_avis} clients sur Booking.com.</p>`;
 
 const RULES = [
   ["Ouverture", SEASON_TEXT],
-  ["Arrivée", "De 16h à 20h. Nous ne pouvons pas vous accueillir après 20h : prévenez-nous de votre heure d'arrivée."],
+  ["Arrivée", "De 16h à 20h. Dites-nous votre heure d'arrivée."],
   ["Départ", "De 8h30 à 11h."],
-  ["À l'arrivée", "Une pièce d'identité avec photo et une carte de crédit vous sont demandées."],
+  ["À l'arrivée", "Une pièce d'identité et une carte de crédit."],
   ["Enfants", esc(rules.enfants)],
   ["Lit bébé", esc(rules.lit_bebe)],
   ["Lit d'appoint", esc(rules.lit_appoint)],
   ["Animaux", esc(rules.animaux)],
-  ["Calme", "Pas de bruit de 23h à 7h. Les fêtes et événements ne sont pas autorisés."],
+  ["Calme", "Pas de bruit de 23h à 7h, ni de fêtes."],
 ];
 const list = (rows, cls = "specs") => `<dl class="${cls}">${rows.map(([term, detail]) => `<div><dt>${term}</dt><dd>${detail}</dd></div>`).join("")}</dl>`;
 
 const FAQ = [
   ["Comment réserver ?", `Envoyez vos dates avec le formulaire, ou appelez le ${contact.telephone_affiche}. Nous vous répondons avec les logements libres et le tarif. Rien n'est réservé avant votre accord.`],
-  ["Le petit-déjeuner est-il compris ?", "Non. Il est proposé sur demande, en supplément, et se prend en terrasse."],
-  ["La piscine est-elle chauffée ?", "Oui, à partir du mois de juin. Elle a une partie peu profonde."],
-  ["Faut-il une voiture ?", "Nous le conseillons pour aller à la plage et dans les villages. Le parking de l'Auberge est privé et gratuit."],
+  ["Le petit-déjeuner est-il compris ?", "Non. Il est servi sur demande, en supplément."],
+  ["La piscine est-elle chauffée ?", "Oui, à partir de juin."],
+  ["Faut-il une voiture ?", "C'est plus simple pour la plage et les villages. Le parking est privé et gratuit."],
   ["Quelles sont les conditions d'annulation ?", "Elles varient selon le logement et la période. Nous vous les donnons avec notre réponse, avant toute confirmation."],
   ["Comment payer sur place ?", "En espèces. Nous vous indiquons les autres moyens de paiement avec notre réponse."],
 ];
 const faqBlock = () => `<div class="accordion">${FAQ.map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 
 const ADDRESS_QUERY = encodeURIComponent(`${contact.adresse}, ${contact.code_postal} ${contact.ville}, France`);
-const nearby = around.a_proximite_source_booking;
-const DISTANCES = [
-  ["Plages", [["Pampelonne, accès le plus proche", "1 km"], ...Object.entries(nearby.plages).filter(([name]) => name !== "Plage de Pampelonne")]],
-  ["Villages et sites", [["Village de Ramatuelle", "4 km"], ["Saint-Tropez", "6 km"], ...Object.entries(nearby.lieux)]],
-  ["Restaurants", Object.entries(nearby.restaurants)],
-  ["Aéroports et gare", Object.entries(site.situation.temps_de_trajet_minutes).map(([name, min]) => [name, `${min} min`])],
-];
-const locationBlock = () => `<div class="map" data-map>
+const DISTANCES = [["Plage de Pampelonne", "1 km"], ["Village de Ramatuelle", "4 km"], ["Saint-Tropez", "6 km"], ["Aéroport de Nice", `${site.situation.temps_de_trajet_minutes["Aéroport de Nice"]} min`]];
+const distances = () => `<dl class="reperes">${DISTANCES.map(([name, far]) => `<div><dt>${name}</dt><dd>${far}</dd></div>`).join("")}</dl>`;
+const mapBlock = () => `<div class="map" data-map>
     <iframe title="Carte : ${esc(contact.adresse)}, ${contact.ville}" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=${ADDRESS_QUERY}&z=13&output=embed" hidden></iframe>
     <div class="map__ask">
-      <address>${contact.adresse}<br>${contact.code_postal} ${contact.ville}</address>
-      <button class="btn btn--outline" type="button" data-load-map>Afficher la carte Google</button>
+      <address>${contact.adresse}, ${contact.code_postal} ${contact.ville}</address>
+      <button class="btn btn--outline" type="button" data-load-map>Afficher la carte</button>
       <a class="link" href="https://www.google.com/maps/dir/?api=1&destination=${ADDRESS_QUERY}" target="_blank" rel="noopener">Itinéraire</a>
     </div>
-  </div>
-  <div class="distances">${DISTANCES.map(([title, rows]) => `<div><h3>${title}</h3>${list(rows, "distance")}</div>`).join("")}</div>`;
+  </div>`;
 
 const askBand = (base) => `<section class="wrap section ask">
   <h2>Quand voulez-vous venir ?</h2>
-  <p>Envoyez-nous vos dates : nous vous répondons avec les logements libres et le tarif. Vous pouvez aussi appeler le ${phoneLink()}.</p>
-  <a class="btn" href="${base}contact.html">${CTA}</a>
+  <div class="ask__row"><a class="btn btn--lg" href="${base}contact.html">${CTA}</a>${phoneLink()}</div>
 </section>`;
 
 const lodgingLd = {
@@ -270,13 +268,15 @@ const home = () => layout({
   page: "index.html",
   title: "Hôtel de charme avec piscine près de Saint-Tropez | Auberge de l'Oumède, Ramatuelle",
   desc: "Sept chambres et suites avec terrasse dans les vignes de Ramatuelle, à 1 km de la plage de Pampelonne et 6 km de Saint-Tropez. Piscine chauffée, parking gratuit.",
-  jsonld: [lodgingLd, faqLd],
-  body: `<section class="hero" data-hero>
-  <div class="hero__photo">${photo("", PHOTO.hero, HERO_ALT, { eager: true })}</div>
+  jsonld: lodgingLd,
+  body: `<section class="hero ombre" data-hero>
+  ${shade("")}
   <div class="wrap hero__in">
-    <h1>${esc(site.accroche)}</h1>
-    <p class="lead">${esc(site.sous_accroche)}</p>
-    <a class="btn btn--lg hero__open" href="contact.html" data-open-search aria-controls="recherche" aria-expanded="false">${CTA}</a>
+    <div>
+      <h1>${esc(site.accroche)}</h1>
+      <p class="lead">${esc(site.sous_accroche)}</p>
+    </div>
+    <div class="hero__photo">${photo("", PHOTO.treille, "Table sous la treille, devant une chambre", { eager: true, sizes: "(max-width: 860px) 100vw, 45vw" })}</div>
     <form class="search" id="recherche" action="contact.html" method="get" data-search ${SEASON} aria-label="${CTA}">
       ${DATE_INPUTS}
       ${dateField("h-a", "a", "Arrivée")}
@@ -284,6 +284,7 @@ const home = () => layout({
       ${guestsField("h-p")}
       ${roomField("h-c")}
       <button class="btn" type="submit">${CTA}</button>
+      ${ROOM_HINT}
     </form>
   </div>
 </section>
@@ -302,25 +303,20 @@ const home = () => layout({
     ${site.presentation.texte.map((p) => `<p>${esc(p)}</p>`).join("")}
     <p><a class="link" href="services.html">Piscine, petit-déjeuner et jardin</a></p>
   </div>
-  ${photo("", PHOTO.terrace, "Terrasse d'une chambre, à l'ombre d'une vigne vierge et d'un olivier", { sizes: "(max-width: 860px) 100vw, 60vw" })}
+  ${photo("", PHOTO.terrace, "Terrasse de la Suite Junior, face aux vignes", { sizes: "(max-width: 860px) 100vw, 60vw" })}
   ${photo("", PHOTO.breakfastTable, "Table de petit-déjeuner dressée en terrasse", { sizes: "(max-width: 860px) 50vw, 30vw" })}
   ${photo("", PHOTO.view, "Escalier de pierre qui descend vers la piscine", { sizes: "(max-width: 860px) 50vw, 30vw" })}
 </div></section>
 
-<section class="section wrap" id="avis" aria-labelledby="h-avis">
+<section class="section bande" id="avis" aria-labelledby="h-avis"><div class="wrap">
   <h2 id="h-avis">Ce qu'en disent les clients</h2>
   ${quotesBlock()}
-</section>
+</div></section>
 
-<section class="section wrap rule" aria-labelledby="h-situation">
+<section class="section wrap" aria-labelledby="h-situation">
   <h2 id="h-situation">Où nous sommes</h2>
-  <p class="lead">${esc(site.situation.texte)}</p>
-  ${locationBlock()}
-</section>
-
-<section class="section wrap rule columns" id="bon-a-savoir">
-  <div><h2>Avant de venir</h2>${list(RULES)}</div>
-  <div><h2>Questions fréquentes</h2>${faqBlock()}</div>
+  ${distances()}
+  ${mapBlock()}
 </section>`,
 });
 
@@ -374,10 +370,10 @@ function roomPage(room) {
       amenityFeature: room.equipements.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
       containedInPlace: { "@type": "BedAndBreakfast", name: site.nom },
     },
-    body: `<div class="wrap pagehead">
+    body: `${wallHead(base, `
   ${crumbs(base, ["Chambres et suites", "chambres.html"], [esc(room.nom)])}
   <h1>${esc(room.nom)}</h1>
-</div>
+`)}
 <div class="wrap gallery gallery--${shown.length}">
   ${shown.map((file, i) => `<button type="button" data-open-gallery="${i}" aria-label="Agrandir la photo ${i + 1} sur ${photos.length}">${photo(base, file, `${room.nom}, photo ${i + 1}`, { eager: i === 0, sizes: i === 0 ? "(max-width: 760px) 100vw, 60vw" : "(max-width: 760px) 100vw, 25vw" })}</button>`).join("")}
   <button class="btn btn--secondary gallery__all" type="button" data-open-gallery="0">Voir les ${photos.length} photos</button>
@@ -388,8 +384,7 @@ function roomPage(room) {
     ${list(specs)}
     <h2>Équipements</h2>
     <ul class="equipment">${equipment.map((e) => `<li>${icon(iconFor(e))}${esc(e)}</li>`).join("")}</ul>
-    <h2>Avant de venir</h2>
-    ${list(RULES)}
+    <p><a class="link" href="../contact.html#bon-a-savoir">Horaires, enfants et animaux</a></p>
   </div>
   <form class="card request" action="../contact.html" method="get" data-search ${SEASON} aria-label="${CTA}">
     ${SHOW_PRICES ? `<p>Dès ${priceOf(room)} € la nuit</p>` : ""}
@@ -399,7 +394,7 @@ function roomPage(room) {
     ${guestsField("b-p", room.personnes_max)}
     ${breakfastField("b-pd")}
     <button class="btn" type="submit">${CTA}</button>
-    <p class="muted" data-nights data-empty="Nous vous répondons avec le tarif. Rien à payer maintenant."></p>
+    <p class="muted" data-nights data-empty="Rien à payer maintenant."></p>
   </form>
 </div>
 <section class="section section--muted" aria-labelledby="h-autres"><div class="wrap">
@@ -419,7 +414,7 @@ const servicesPage = () => layout({
   page: "services.html",
   title: "Hôtel avec piscine chauffée et petit-déjeuner près de Saint-Tropez | Auberge de l'Oumède",
   desc: "Piscine chauffée dès juin, petit-déjeuner continental en terrasse, jardin, parking et Wi-Fi gratuits à l'Auberge de l'Oumède, à Ramatuelle.",
-  body: `${pageHead("Services", services.sous_titre, services.texte)}
+  body: `${pageHead("Services", services.sous_titre)}
 <div class="wrap features">${services.services.map((s, i) => `<article${i === 0 ? ' id="petit-dejeuner"' : ""}>
   ${photo("", SERVICE_PHOTOS[i], s.titre, { sizes: "(max-width: 760px) 100vw, 60vw" })}
   <div><h2>${esc(s.titre)}</h2><p>${esc(s.texte)}</p></div>
@@ -431,15 +426,21 @@ const aroundPage = () => layout({
   page: "ramatuelle.html",
   title: "Que faire autour de Saint-Tropez : Pampelonne, Ramatuelle | Auberge de l'Oumède",
   desc: "Plage de Pampelonne, marchés, sentier du littoral, Voiles de Saint-Tropez : les sorties et les distances depuis l'Auberge de l'Oumède, à Ramatuelle.",
-  body: `${pageHead("Saint-Tropez et alentours", around.titre, around.texte)}
-<div class="wrap outings">
-  ${around.activites.map((a) => `<article><h2>${esc(a.titre)}</h2><p>${esc(a.texte)} <a class="link" href="${a.lien.replace(/^http:/, "https:")}" target="_blank" rel="noopener">${esc(a.lien_texte)}</a></p></article>`).join("")}
-  ${around.evenements.map((e) => `<article><h2>${esc(e.titre)}</h2><p>${esc(e.quand)}. ${esc(e.texte)}</p></article>`).join("")}
+  body: `${pageHead("Saint-Tropez et alentours", around.titre)}
+<div class="wrap sorties">
+  ${around.sorties.map((o) => `<article>
+    ${photo("", o.photo, o.photo_alt, { sizes: "(max-width: 860px) 100vw, 55vw" })}
+    <div><h2>${esc(o.titre)}</h2><p class="sorties__km">${o.distance}</p><p>${esc(o.texte)}</p></div>
+  </article>`).join("")}
+  <p class="muted">Photos prises à l'Auberge.</p>
 </div>
+<section class="section bande" aria-labelledby="h-dates"><div class="wrap">
+  <h2 id="h-dates">À noter dans l'agenda</h2>
+  <div class="agenda">${around.evenements.map((e) => `<article><h3>${esc(e.titre)}</h3><p>${esc(e.quand)}</p></article>`).join("")}</div>
+</div></section>
 <section class="section wrap" id="acces" aria-labelledby="h-acces">
   <h2 id="h-acces">Venir à l'Auberge</h2>
-  <p class="lead">${esc(site.situation.texte)}</p>
-  ${locationBlock()}
+  ${mapBlock()}
 </section>
 ${askBand("")}`,
 });
@@ -448,8 +449,9 @@ const TERMS = "Nous vous les donnons avec notre réponse, avant toute confirmati
 const contactPage = () => layout({
   page: "contact.html",
   title: "Réserver un hôtel de charme près de Saint-Tropez | Auberge de l'Oumède",
+  jsonld: faqLd,
   desc: `Envoyez vos dates à l'Auberge de l'Oumède : nous répondons avec les logements libres et le tarif. ${contact.adresse}, ${contact.code_postal} ${contact.ville}. ${contact.telephone_affiche}.`,
-  body: `${pageHead("Contact", CTA, "Dites-nous quand vous voulez venir. Nous vous répondons avec les logements libres et le tarif, et rien n'est réservé avant votre accord.")}
+  body: `${pageHead("Contact", CTA, "Nous vous répondons avec les logements libres et le tarif.")}
 <div class="wrap detail">
   <form id="resa" class="form" ${SEASON} data-to="${contact.email}"${site.formulaire_endpoint ? ` data-endpoint="${site.formulaire_endpoint}"` : ""} novalidate>
     ${DATE_INPUTS}
@@ -457,6 +459,7 @@ const contactPage = () => layout({
     ${dateField("c-d", "d", "Départ")}
     ${guestsField("c-p")}
     ${roomField("c-c")}
+    ${ROOM_HINT}
     <div class="field"><label class="label" for="c-n">Nom et prénom</label><input class="input" id="c-n" name="nom" autocomplete="name" required><p class="err">Indiquez votre nom.</p></div>
     <div class="field"><label class="label" for="c-e">E-mail</label><input class="input" id="c-e" type="email" name="email" autocomplete="email" required><p class="err">Indiquez un e-mail valide.</p></div>
     <div class="field full"><label class="label" for="c-t">Téléphone (facultatif)</label><input class="input" id="c-t" type="tel" name="tel" autocomplete="tel"></div>
@@ -472,17 +475,18 @@ const contactPage = () => layout({
       ["Téléphone", phoneLink()],
       ["E-mail", mailLink],
       ["Adresse", `${contact.adresse}<br>${contact.code_postal} ${contact.ville}`],
-      ["Arrivée", "De 16h à 20h"],
-      ["Départ", "De 8h30 à 11h"],
       ...(rules.delai_reponse ? [["Réponse", esc(rules.delai_reponse)]] : []),
       ["Acompte et annulation", rules.acompte && rules.annulation_directe ? `${esc(rules.acompte)}<br>${esc(rules.annulation_directe)}` : TERMS],
-      ["Réserver en ligne", `<a class="link" href="${BOOKING_URL}" target="_blank" rel="noopener">Booking.com</a>, pour une confirmation immédiate`],
     ])}
   </aside>
 </div>
-<section class="section wrap rule" aria-labelledby="h-trouver">
+<section class="section section--muted" id="bon-a-savoir"><div class="wrap columns">
+  <div><h2>Avant de venir</h2>${list(RULES)}</div>
+  <div><h2>Questions fréquentes</h2>${faqBlock()}</div>
+</div></section>
+<section class="section wrap" aria-labelledby="h-trouver">
   <h2 id="h-trouver">Où nous sommes</h2>
-  ${locationBlock()}
+  ${mapBlock()}
 </section>`,
 });
 
@@ -490,9 +494,8 @@ const legalPage = () => layout({
   page: "mentions-legales.html",
   title: "Mentions légales | Auberge de l'Oumède",
   desc: "Mentions légales du site de l'Auberge de l'Oumède à Ramatuelle.",
-  body: `<div class="wrap pagehead prose">
-  ${crumbs("", ["Mentions légales"])}
-  <h1>Mentions légales</h1>
+  body: `${pageHead("Mentions légales", "Mentions légales")}
+<div class="wrap prose">
   <h2>Éditeur du site</h2>
   <p>${esc(site.nom)}<br>${contact.adresse}, ${contact.code_postal} ${contact.ville}, ${contact.pays}<br>${phoneLink()}<br>${mailLink}</p>
   <p>À compléter avant la mise en ligne : raison sociale, numéro SIRET, directeur de la publication et hébergeur.</p>
@@ -507,7 +510,7 @@ const notFound = () => layout({
   page: "404.html", base: "/",
   title: "Page introuvable | Auberge de l'Oumède",
   desc: "Page introuvable.",
-  body: `<div class="wrap pagehead"><h1>Page introuvable</h1><p class="lead">Cette adresse n'existe pas ou a changé.</p><a class="btn" href="/index.html">Retour à l'accueil</a></div>`,
+  body: wallHead("/", `<h1>Page introuvable</h1><p class="lead">Cette adresse n'existe pas ou a changé.</p><a class="btn" href="/index.html">Retour à l'accueil</a>`),
 });
 
 const NBSP = String.fromCharCode(160);

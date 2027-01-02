@@ -5,7 +5,7 @@
   "services": [
     {
       "titre": "Petit-déjeuner",
-      "texte": "Un petit-déjeuner continental, servi en terrasse entre la piscine et les vignes. Il est proposé sur demande, en supplément.",
+      "texte": "Continental, servi en terrasse sur demande, en supplément.",
       "photo_ancien_site": "2026/04/petit-dejeuner-ramatuelle-oumede.png",
       "photos": [
         "assets/photos/booking/etablissement/petit-dejeuner-687906410.jpg",
@@ -14,7 +14,7 @@
     },
     {
       "titre": "Piscine",
-      "texte": "La piscine extérieure est chauffée à partir du mois de juin. Elle a une partie peu profonde, des transats et des parasols.",
+      "texte": "Chauffée à partir de juin, avec une partie peu profonde, des transats et des parasols.",
       "photo_ancien_site": "2026/04/piscine-auberge-oumede-ramatuelle-780x520.jpg",
       "photos": [
         "assets/photos/booking/etablissement/piscine-548800787.jpg",
@@ -27,7 +27,7 @@
     },
     {
       "titre": "Jardin",
-      "texte": "Des oliviers, des pins parasols et des graminées, avec des tables à l'ombre des pergolas.",
+      "texte": "Des oliviers, des pins parasols et des tables à l'ombre des pergolas.",
       "photo_ancien_site": "2026/04/jardins-auberge-oumede-780x1016.jpg",
       "photos": [
         "assets/photos/booking/etablissement/jardin-48879054.jpg",

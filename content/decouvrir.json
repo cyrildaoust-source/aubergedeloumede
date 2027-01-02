@@ -61,5 +61,35 @@
       "quand": "Fin septembre, début octobre",
       "texte": "Régates de voiliers classiques et modernes dans le golfe."
     }
+  ],
+  "sorties": [
+    {
+      "titre": "Plage de Pampelonne",
+      "distance": "1 km",
+      "texte": "Dites-nous quelle plage vous plaît, nous vous aidons à réserver.",
+      "photo": "assets/photos/booking/etablissement/salon-687905970.jpg",
+      "photo_alt": "Serviettes brodées au nom de l'Auberge"
+    },
+    {
+      "titre": "Ramatuelle",
+      "distance": "4 km",
+      "texte": "Marché au village le jeudi et le dimanche.",
+      "photo": "assets/photos/booking/etablissement/petit-dejeuner-687906410.jpg",
+      "photo_alt": "Croissants, kiwis et jus d'orange sur une table de l'Auberge"
+    },
+    {
+      "titre": "Saint-Tropez",
+      "distance": "6 km",
+      "texte": "Marché place des Lices le mardi et le samedi.",
+      "photo": "assets/photos/booking/etablissement/piscine-687907226.jpg",
+      "photo_alt": "Parasols blancs au bord de la piscine de l'Auberge"
+    },
+    {
+      "titre": "Sentier du littoral",
+      "distance": "À pied",
+      "texte": "Des chemins dans les vignes et le long de la côte.",
+      "photo": "assets/photos/booking/etablissement/environs-687906143.jpg",
+      "photo_alt": "Escalier de pierre entre les graminées, dans le jardin de l'Auberge"
+    }
   ]
 }

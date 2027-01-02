@@ -99,6 +99,6 @@ Repérées sur Mobbin et Really Good Emails, avec ce qu'on en a gardé.
 
 ## Dans ce dépôt
 
-- `tokens.css` est la source des couleurs et des formes. `assets/css/style.css` (site) et `crm/app` (caisse) en reprennent les valeurs.
+- Le site suit la palette « marron et sauge » (en tête de `assets/css/style.css`), choisie le 2 janvier 2027. `tokens.css` reste la source de la caisse et des mails, qui passeront à cette palette plus tard.
 - `node design-system/mails/build.mjs` régénère les dix mails (`mails/html/`) et la page qui sert à les remplir (`mails/mails-types.html`), à partir de `mails/mails.mjs`.
 - Les photos des mails sont dans `assets/mail/`. Les fichiers `mails/html/` les appellent depuis le site en ligne. La page à remplir les embarque.

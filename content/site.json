@@ -1,13 +1,13 @@
 {
   "nom": "L'Auberge de l'Oumède",
-  "accroche": "Sept chambres et suites dans les vignes de Ramatuelle",
+  "accroche": "L'après-midi commence sous l'olivier",
   "contact": {
     "adresse": "1035 chemin de l'Oumède",
     "code_postal": "83350",
     "ville": "Ramatuelle",
     "pays": "France",
     "telephone": "+33 4 94 44 11 11",
-    "telephone_affiche": "04 94 44 11 11",
+    "telephone_affiche": "+33 4 94 44 11 11",
     "email": "contact@aubergedeloumede.com",
     "instagram": "https://www.instagram.com/aubergedeloumedehome"
   },
@@ -15,12 +15,11 @@
     "fr",
     "en"
   ],
-  "pied_de_page": "© 2026 Auberge de l'Oumède",
+  "pied_de_page": "© 2027 Auberge de l'Oumède",
   "presentation": {
     "titre": "Une maison provençale au milieu des vignes",
     "texte": [
-      "L'Auberge est chemin de l'Oumède, sur la route des plages. Autour de la piscine, il y a des oliviers, une pergola et un jardin où chaque logement a sa terrasse.",
-      "On prend le petit-déjeuner dehors, puis on rejoint la plage ou le village en quelques minutes de voiture."
+      "Autour de la piscine, des oliviers, une pergola et un jardin où chaque logement a sa terrasse."
     ]
   },
   "situation": {
@@ -36,5 +35,5 @@
     "Français",
     "Anglais"
   ],
-  "sous_accroche": "À 1 km de la plage de Pampelonne et à 6 km de Saint-Tropez. Chaque logement a sa terrasse, et la piscine est chauffée dès juin."
+  "sous_accroche": "Sept chambres et suites dans les vignes de Ramatuelle, à 1 km de la plage de Pampelonne."
 }

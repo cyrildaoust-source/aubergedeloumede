@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="fr" href="https://aubergedeloumede.com/contact.html">
 <link rel="alternate" hreflang="en" href="https://aubergedeloumede.com/en/contact.html">
 <link rel="alternate" hreflang="x-default" href="https://aubergedeloumede.com/contact.html">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#dbc4a0">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Auberge de l'Oumède">
@@ -26,7 +26,7 @@
 <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment réserver ?", "acceptedAnswer": {"@type": "Answer", "text": "Send your dates with the form, or call +33 4 94 44 11 11. We reply with the available rooms and the price. Nothing is booked until you agree."}}, {"@type": "Question", "name": "Le petit-déjeuner est-il compris ?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is served on request, at an extra charge."}}, {"@type": "Question", "name": "La piscine est-elle chauffée ?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from June."}}, {"@type": "Question", "name": "Faut-il une voiture ?", "acceptedAnswer": {"@type": "Answer", "text": "It makes the beach and the villages easier to reach. Parking is private and free."}}, {"@type": "Question", "name": "Quelles sont les conditions d'annulation ?", "acceptedAnswer": {"@type": "Answer", "text": "They depend on the room and the dates. We give them to you with our reply, before anything is confirmed."}}, {"@type": "Question", "name": "Comment payer sur place ?", "acceptedAnswer": {"@type": "Answer", "text": "In cash. We tell you the other payment methods with our reply."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Skip to content</a>
@@ -42,22 +42,23 @@
 <dialog class="sheet" id="menu" aria-label="Menu">
   <button class="btn btn--ghost btn--icon sheet__close" type="button" data-close aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="chambres.html">Rooms and suites</a><a href="services.html">Services</a><a href="ramatuelle.html">Saint-Tropez and around</a><a href="contact.html" aria-current="page">Contact</a></nav>
-  <p><a class="link" href="tel:+33494441111">04 94 44 11 11</a></p>
+  <p><a class="link" href="tel:+33494441111">+33 4 94 44 11 11</a></p>
   <a class="drawer__lang" data-switch href="../contact.html" hreflang="fr" lang="fr">Version française</a>
 </dialog>
 <main id="contenu">
-<div class="wrap pagehead">
+<div class="ombre tete"><img class="feuilles" src="../assets/img/ombre.webp" width="1100" height="688" alt="" fetchpriority="low"><div class="wrap pagehead">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Contact</span></nav>
   <h1>Request a stay</h1>
-  <p class="lead">Tell us when you would like to come. We will reply with the available rooms and the price, and nothing is booked until you agree.</p>
-</div>
+  <p class="lead">We reply with the available rooms and the price.</p>
+</div></div>
 <div class="wrap detail">
   <form id="resa" class="form" data-dp data-open="05-07" data-close="09-26" data-season="7 May to late September 2027. The closing date is still to be confirmed." data-to="contact@aubergedeloumede.com" novalidate>
     <input type="hidden" name="arrivee"><input type="hidden" name="depart">
     <div class="field"><span class="label" id="c-a-l">Check-in</span><button type="button" class="input" id="c-a" data-dp-open="a" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="c-a-l c-a-v"><span id="c-a-v" data-dp-val="a">Choose a date</span></button><p class="err">Choose an arrival date.</p></div>
     <div class="field"><span class="label" id="c-d-l">Check-out</span><button type="button" class="input" id="c-d" data-dp-open="d" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="c-d-l c-d-v"><span id="c-d-v" data-dp-val="d">Choose a date</span></button><p class="err">Choose a departure date after your arrival.</p></div>
     <div class="field"><label class="label" for="c-p">Guests</label><select class="input" id="c-p" name="personnes"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></div>
-    <div class="field"><label class="label" for="c-c">Room</label><select class="input" id="c-c" name="chambre"><option value="">Recommend one</option><option value="chambre-1-confort">Comfort Room (2 guests)</option><option value="chambre-2-standard">Standard Room (2 guests)</option><option value="chambre-3-double-superieure-triple">Superior Double / Triple Room (3 guests)</option><option value="chambre-4-double-superieure">Superior Double Room (2 guests)</option><option value="suite-familiale">Family Suite (4 guests)</option><option value="studio">Studio (2 guests)</option><option value="suite-junior">Junior Suite (2 guests)</option></select></div>
+    <div class="field"><label class="label" for="c-c">Room</label><select class="input" id="c-c" name="chambre"><option value="">Recommend one</option><option value="chambre-1-confort" data-max="2">Comfort Room (2 guests)</option><option value="chambre-2-standard" data-max="2">Standard Room (2 guests)</option><option value="chambre-3-double-superieure-triple" data-max="3">Superior Double / Triple Room (3 guests)</option><option value="chambre-4-double-superieure" data-max="2">Superior Double Room (2 guests)</option><option value="suite-familiale" data-max="4">Family Suite (4 guests)</option><option value="studio" data-max="2">Studio (2 guests)</option><option value="suite-junior" data-max="2">Junior Suite (2 guests)</option></select></div>
+    <p class="hint full" data-room-hint aria-live="polite" hidden></p>
     <div class="field"><label class="label" for="c-n">Full name</label><input class="input" id="c-n" name="nom" autocomplete="name" required><p class="err">Please enter your name.</p></div>
     <div class="field"><label class="label" for="c-e">Email</label><input class="input" id="c-e" type="email" name="email" autocomplete="email" required><p class="err">Please enter a valid email address.</p></div>
     <div class="field full"><label class="label" for="c-t">Phone (optional)</label><input class="input" id="c-t" type="tel" name="tel" autocomplete="tel"></div>
@@ -66,23 +67,26 @@
     <p class="full form__summary" aria-live="polite" hidden></p>
     <div class="full"><button class="btn btn--lg" type="submit">Request a stay</button></div>
     <p class="full muted">Your email app opens with the request already written. You just need to send it.</p>
-    <div class="full form__ok" role="status" tabindex="-1" hidden><p>Your request is ready in your email app. If it did not open, write to us at <a class="link" href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a> or call <a class="link" href="tel:+33494441111">04 94 44 11 11</a>.</p></div>
+    <div class="full form__ok" role="status" tabindex="-1" hidden><p>Your request is ready in your email app. If it did not open, write to us at <a class="link" href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a> or call <a class="link" href="tel:+33494441111">+33 4 94 44 11 11</a>.</p></div>
   </form>
   <aside>
-    <dl class="specs"><div><dt>Telephone</dt><dd><a class="link" href="tel:+33494441111">04 94 44 11 11</a></dd></div><div><dt>Email</dt><dd><a class="link" href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a></dd></div><div><dt>Address</dt><dd>1035 chemin de l'Oumède<br>83350 Ramatuelle</dd></div><div><dt>Check-in</dt><dd>4 pm to 8 pm</dd></div><div><dt>Check-out</dt><dd>8:30 am to 11 am</dd></div><div><dt>Deposit and cancellation</dt><dd>We give you the terms with our reply, before anything is confirmed.</dd></div><div><dt>Book online</dt><dd><a class="link" href="https://www.booking.com/hotel/fr/auberge-de-l-oumede.fr.html" target="_blank" rel="noopener">Booking.com</a>, for instant confirmation</dd></div></dl>
+    <dl class="specs"><div><dt>Telephone</dt><dd><a class="link" href="tel:+33494441111">+33 4 94 44 11 11</a></dd></div><div><dt>Email</dt><dd><a class="link" href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a></dd></div><div><dt>Address</dt><dd>1035 chemin de l'Oumède<br>83350 Ramatuelle</dd></div><div><dt>Deposit and cancellation</dt><dd>We give you the terms with our reply, before anything is confirmed.</dd></div></dl>
   </aside>
 </div>
-<section class="section wrap rule" aria-labelledby="h-trouver">
+<section class="section section--muted" id="bon-a-savoir"><div class="wrap columns">
+  <div><h2>Before you come</h2><dl class="specs"><div><dt>Season</dt><dd>7 May to late September 2027. The closing date is still to be confirmed.</dd></div><div><dt>Check-in</dt><dd>From 4 pm to 8 pm. Tell us your arrival time.</dd></div><div><dt>Check-out</dt><dd>From 8:30 am to 11 am.</dd></div><div><dt>On arrival</dt><dd>Photo ID and a credit card.</dd></div><div><dt>Children</dt><dd>Welcome. From the age of 2 they pay the adult rate.</dd></div><div><dt>Cot</dt><dd>On request, subject to availability.</dd></div><div><dt>Extra bed</dt><dd>Not available.</dd></div><div><dt>Pets</dt><dd>Welcome, for an extra €30 per day for each small dog and €60 per day for each large dog.</dd></div><div><dt>Quiet hours</dt><dd>Quiet from 11 pm to 7 am, and no parties.</dd></div></dl></div>
+  <div><h2>Frequently asked questions</h2><div class="accordion"><details name="faq"><summary>How do I book?</summary><p>Send your dates with the form, or call +33 4 94 44 11 11. We reply with the available rooms and the price. Nothing is booked until you agree.</p></details><details name="faq"><summary>Is breakfast included?</summary><p>No. It is served on request, at an extra charge.</p></details><details name="faq"><summary>Is the pool heated?</summary><p>Yes, from June.</p></details><details name="faq"><summary>Do I need a car?</summary><p>It makes the beach and the villages easier to reach. Parking is private and free.</p></details><details name="faq"><summary>What is the cancellation policy?</summary><p>They depend on the room and the dates. We give them to you with our reply, before anything is confirmed.</p></details><details name="faq"><summary>How do I pay on site?</summary><p>In cash. We tell you the other payment methods with our reply.</p></details></div></div>
+</div></section>
+<section class="section wrap" aria-labelledby="h-trouver">
   <h2 id="h-trouver">Where we are</h2>
   <div class="map" data-map>
     <iframe title="Map: 1035 chemin de l&#x27;Oumède, Ramatuelle" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=1035%20chemin%20de%20l'Oum%C3%A8de%2C%2083350%20Ramatuelle%2C%20France&z=13&output=embed" hidden></iframe>
     <div class="map__ask">
-      <address>1035 chemin de l'Oumède<br>83350 Ramatuelle</address>
-      <button class="btn btn--outline" type="button" data-load-map>Show Google map</button>
+      <address>1035 chemin de l'Oumède, 83350 Ramatuelle</address>
+      <button class="btn btn--outline" type="button" data-load-map>Show the map</button>
       <a class="link" href="https://www.google.com/maps/dir/?api=1&destination=1035%20chemin%20de%20l'Oum%C3%A8de%2C%2083350%20Ramatuelle%2C%20France" target="_blank" rel="noopener">Directions</a>
     </div>
   </div>
-  <div class="distances"><div><h3>Beaches</h3><dl class="distance"><div><dt>Pampelonne, nearest access</dt><dd>1 km</dd></div><div><dt>Tahiti beach</dt><dd>4.6 km</dd></div><div><dt>L'Escalet beach</dt><dd>5 km</dd></div><div><dt>Gigaro beach</dt><dd>8 km</dd></div><div><dt>Aiguebonne cove</dt><dd>8 km</dd></div></dl></div><div><h3>Villages and sights</h3><dl class="distance"><div><dt>Ramatuelle village</dt><dd>4 km</dd></div><div><dt>Saint-Tropez</dt><dd>6 km</dd></div><div><dt>Chapelle du Couvent</dt><dd>6 km</dd></div><div><dt>Saint-Tropez citadel</dt><dd>7 km</dd></div><div><dt>Grimaud castle</dt><dd>16 km</dd></div></dl></div><div><h3>Restaurants</h3><dl class="distance"><div><dt>Le Will</dt><dd>1.2 km</dd></div><div><dt>La Sauvageonne</dt><dd>2.2 km</dd></div></dl></div><div><h3>Airports and station</h3><dl class="distance"><div><dt>Nice airport</dt><dd>90 min</dd></div><div><dt>Toulon-Hyères airport</dt><dd>50 min</dd></div><div><dt>Les Arcs-Draguignan TGV station</dt><dd>45 min</dd></div></dl></div></div>
 </section>
 </main>
 <footer class="footer">
@@ -92,14 +96,14 @@
       <p>1035 chemin de l'Oumède<br>83350 Ramatuelle</p>
     </div>
     <ul>
-      <li><a class="link" href="tel:+33494441111">04 94 44 11 11</a></li>
+      <li><a class="link" href="tel:+33494441111">+33 4 94 44 11 11</a></li>
       <li><a class="link" href="mailto:contact@aubergedeloumede.com">contact@aubergedeloumede.com</a></li>
       <li><a class="link" href="https://www.instagram.com/aubergedeloumedehome" rel="noopener" target="_blank">Instagram</a></li>
     </ul>
     <ul>
       <li><a class="link" href="chambres.html">Rooms and suites</a></li><li><a class="link" href="services.html">Services</a></li><li><a class="link" href="ramatuelle.html">Saint-Tropez and around</a></li><li><a class="link" href="contact.html">Contact</a></li>
     </ul>
-    <div class="footer__legal"><span>© 2026 Auberge de l'Oumède</span><a class="link" href="mentions-legales.html">Legal notice</a><span class="langs"><a data-switch href="../contact.html" hreflang="fr" lang="fr">Français</a> · <span aria-current="true">English</span></span></div>
+    <div class="footer__legal"><span>© 2027 Auberge de l'Oumède</span><a class="link" href="mentions-legales.html">Legal notice</a><a class="link" href="https://www.booking.com/hotel/fr/auberge-de-l-oumede.fr.html#tab-reviews" target="_blank" rel="noopener">Booking.com reviews</a><span class="langs"><a data-switch href="../contact.html" hreflang="fr" lang="fr">Français</a> · <span aria-current="true">English</span></span></div>
   </div>
 </footer>
 

@@ -9,11 +9,19 @@ DICT = json.loads((ROOT / "content/en.json").read_text())
 T = {k: v for k, v in DICT.items() if not k.startswith("_")}
 PAGES = sorted(str(p.relative_to(ROOT)) for p in list(ROOT.glob("*.html")) + list(ROOT.glob("chambres/*.html")))
 PAGESET = set(PAGES)
-ATTRS = ("alt", "aria-label", "placeholder", "title", "data-label", "data-empty")
-META = re.compile(r'(<meta (?:name="description"|property="og:(?:title|description)") content=")([^"]*)(")')
-missing = {}
+ATTRS = ("alt", "aria-label", "placeholder", "title", "data-label", "data-empty", "data-season")
+META = re.compile(r'(<meta (?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description|image:alt)") content=")([^"]*)(")')
+missing, used = {}, {"_note"}
+
+MONTHS = dict(zip("janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+                  "January February March April May June July August September October November December".split()))
+PART = {"début ": "early ", "mi-": "mid-", "fin ": "late "}
 
 RULES = [
+    (re.compile(r"^Du (\d+)(?:er)? (\w+) au (\d+)(?:er)? (\w+) (\d{4})\.$"), lambda m: f"{m[1]} {MONTHS[m[2]]} to {m[3]} {MONTHS[m[4]]} {m[5]}."),
+    (re.compile(r"^Du (\d+)(?:er)? (\w+) à (début |mi-|fin )(\w+) (\d{4})\. La date de fermeture reste à confirmer\.$"),
+     lambda m: f"{m[1]} {MONTHS[m[2]]} to {PART[m[3]]}{MONTHS[m[4]]} {m[5]}. The closing date is still to be confirmed."),
+    (re.compile(r"^Chambre (\d)(?:, (.+))?$"), lambda m: f"Room {m[1]}" + (f", {tr(m[2])}" if m[2] else "")),
     (re.compile(r"^Agrandir la photo (\d+) sur (\d+)$"), lambda m: f"Enlarge photo {m[1]} of {m[2]}"),
     (re.compile(r"^Voir les (\d+) photos$"), lambda m: f"See all {m[1]} photos"),
     (re.compile(r"^Photos : (.+)$"), lambda m: f"Photos: {tr(m[1])}"),
@@ -22,23 +30,19 @@ RULES = [
     (re.compile(r"^(.+) \((\d) pers\.\)$"), lambda m: f"{tr(m[1])} ({m[2]} guests)" if m[2] != "1" else f"{tr(m[1])} (1 guest)"),
     (re.compile(r"^(.+), Auberge de l'Oumède$"), lambda m: f"{tr(m[1])}, Auberge de l'Oumède"),
     (re.compile(r"^(\d+) voyageurs$"), lambda m: f"{m[1]} guests"),
-    (re.compile(r"^(\d+) pers\.$"), lambda m: f"{m[1]} guests"),
+    (re.compile(r"^(\d+) personnes$"), lambda m: f"{m[1]} guests"),
     (re.compile(r"^([\d,.]+) ?(m²|km|min|€)$"), lambda m: m[0].replace(",", ".")),
 ]
 
 
 def tr(s, src=""):
     if s in T:
+        used.add(s)
         return T[s]
     for rx, fn in RULES:
         m = rx.match(s)
         if m:
             return fn(m)
-    if len(s) > 100:  # description coupée pour la balise meta
-        for k, v in T.items():
-            if k.startswith(s):
-                cut = v[:155]
-                return cut[: cut.rfind(" ")] + "…" if len(v) > 155 else v
     if not re.search(r"[A-Za-zÀ-ÿ]{2,}", s) or s.startswith(("@", "http")) or re.fullmatch(r"[\w.+-]+@[\w.-]+", s):
         return re.sub(r"(\d),(\d)", r"\1.\2", s)
     missing.setdefault(s, src)
@@ -106,12 +110,12 @@ def tr_json(o):
     if isinstance(o, list):
         return [tr_json(x) for x in o]
     if isinstance(o, str):
-        return T.get(o, o)
+        return tr(o) if o in T else o
     return o
 
 
 def convert(page):
-    src = (ROOT / page).read_text()
+    src = (ROOT / page).read_text().replace("\u00a0", " ")
     # bascule de langue
     src = re.sub(r'<a class="lang" data-switch href="([^"]*)" hreflang="en" lang="en" aria-label="English version">EN</a>',
                  r'<a class="lang" data-switch href="\1" hreflang="fr" lang="fr" aria-label="Version française">FR</a>', src)
@@ -121,6 +125,7 @@ def convert(page):
                  r'<a class="drawer__lang" data-switch href="\1" hreflang="fr" lang="fr">Version française</a>', src)
     src = src.replace('<html lang="fr">', '<html lang="en">').replace('content="fr_FR"', 'content="en_GB"')
     src = re.sub(r'<link rel="canonical" href="https://aubergedeloumede.com/', '<link rel="canonical" href="https://aubergedeloumede.com/en/', src)
+    src = re.sub(r'<meta property="og:url" content="https://aubergedeloumede.com/', '<meta property="og:url" content="https://aubergedeloumede.com/en/', src)
     src = META.sub(lambda m: m[1] + html.escape(tr(html.unescape(m[2]), page), quote=True) + m[3], src)
     out, i, skip = [], 0, None
     for m in re.finditer(r"<!--.*?-->|<[^>]+>", src, re.S):
@@ -148,7 +153,7 @@ def convert(page):
     out.append(src[i:])
     dst = ROOT / "en" / page
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text("".join(out))
+    dst.write_text(re.sub(r"(\d) (?=(km|m²|cm|min|guests?|nights?)\b)", "\\1\u00a0", "".join(out)))
 
 
 for p in PAGES:
@@ -166,4 +171,7 @@ if missing:
     for k, v in list(missing.items()):
         print(f"  [{v}] {k}")
     sys.exit(1)
+unused = DICT.keys() - used
+if unused:
+    print(f"{len(unused)} traductions inutilisées dans content/en.json : " + " | ".join(sorted(unused)))
 print(f"OK : {len(PAGES)} pages anglaises générées dans en/.")

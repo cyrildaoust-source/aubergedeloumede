@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../../design-system/tokens.css";
+
+@font-face { font-family: "Inter"; font-weight: 400 700; src: url("../../../assets/fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500 600; src: url("../../../assets/fonts/cormorant-garamond-latin.woff2") format("woff2"); }
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --color-ground: var(--ground);
+  --color-side: var(--side);
+  --color-side-foreground: var(--side-foreground);
+  --color-side-muted: var(--side-muted);
+  --color-pool: var(--pool);
+  --color-pool-soft: var(--pool-soft);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-primary-hover: var(--primary-hover);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: 18px;
+}
+
+@layer base {
+  * { @apply border-border outline-ring; }
+  h1 { font-variant-numeric: lining-nums; text-wrap: balance; }
+  body { @apply bg-ground text-foreground text-[15px] leading-normal antialiased; }
+  button, summary, [role="button"], a { touch-action: manipulation; }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  [data-print], [data-print] * { visibility: visible; }
+  [data-print] { position: absolute; inset: 0 0 auto; border: 0; }
+  [data-print] button { display: none; }
+}

@@ -1,0 +1,72 @@
+/* Design system de l'Oumède : la seule source des couleurs, des polices et des formes.
+   Le site (assets/css/style.css) et la caisse (crm/app) reprennent ces valeurs. */
+:root {
+  color-scheme: light dark;
+
+  /* Les cinq couleurs. Tout le reste en est une nuance. */
+  --olivier: #46532f;
+  --nuit: #232a19;
+  --chaux: #ffffff;
+  --pierre: #f3f3ec;
+  --tomette: #b4431f;
+
+  /* Rôles */
+  --ground: var(--pierre);
+  --background: var(--chaux);
+  --card: var(--chaux);
+  --popover: var(--chaux);
+  --foreground: var(--nuit);
+  --muted: #f3f3ec;
+  --muted-foreground: #5f6354;
+  --accent: #e4e8d8;
+  --border: #e2e3d8;
+  --input: #8b8f7d;
+  --primary: var(--olivier);
+  --primary-hover: #37431f;
+  --primary-foreground: #ffffff;
+  --side: var(--nuit);
+  --side-foreground: #f3f3ec;
+  --side-muted: #b9bfa8;
+  --ring: var(--olivier);
+
+  /* États : le mot fait la différence. La tomette est réservée à ce qui demande d'agir. */
+  --success: var(--olivier);
+  --success-soft: var(--accent);
+  --pool: var(--olivier);
+  --pool-soft: var(--accent);
+  --warning: var(--nuit);
+  --warning-soft: var(--accent);
+  --destructive: var(--tomette);
+  --destructive-soft: #fbe6dd;
+
+  --radius: 10px;
+  --radius-lg: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #14170f;
+    --background: #1d2116;
+    --card: #1d2116;
+    --popover: #1d2116;
+    --foreground: #f0f1e8;
+    --muted: #272c1e;
+    --muted-foreground: #afb4a0;
+    --accent: #323827;
+    --border: #353b2a;
+    --input: #7c836d;
+    --primary: #b9c99a;
+    --primary-hover: #cad8ae;
+    --primary-foreground: #1a2010;
+    --side: #0f120b;
+    --ring: #b9c99a;
+    --success: #b9c99a;
+    --success-soft: #323827;
+    --pool: #b9c99a;
+    --pool-soft: #323827;
+    --warning: #f0f1e8;
+    --warning-soft: #323827;
+    --destructive: #f3a083;
+    --destructive-soft: #45241a;
+  }
+}

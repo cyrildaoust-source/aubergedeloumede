@@ -1,22 +1,38 @@
-# Informations à fournir – Auberge de l'Oumède
+# Informations à fournir
 
 Ce qu'il manque pour finir le site. Envoyez-les dans la conversation du projet ; chaque ligne indique où l'information sera saisie.
-Dernière mise à jour : 20 novembre 2026.
+Dernière mise à jour : 2 janvier 2027.
 
-## 1. Tarifs par logement (le plus important)
+## 0. Conditions affichées avant l'envoi d'une demande (le plus important)
 
-Le site affiche aujourd'hui « Dès 370 € » pour tout et « Tarif selon dates » sur chaque logement.
+Le site dit pour l'instant que l'acompte et l'annulation sont donnés avec la réponse. Trois informations manquent :
+
+- **Délai de réponse** : par exemple « Sous 24 h, 7 jours sur 7 ».
+- **Acompte** : montant ou pourcentage, et moyen de paiement (virement, carte, lien de paiement).
+- **Conditions d'annulation** pour une réservation en direct : jusqu'à quand l'annulation est gratuite, et ce qui est retenu ensuite.
+
+Saisie : `content/infos-pratiques.json` → `delai_reponse`, `acompte`, `annulation_directe`.
+
+## Saison 2027
+
+Ouverture le 7 mai 2027. **Date de fermeture à confirmer** : 26 septembre ou 3 octobre. En attendant, le site dit « fin septembre, à confirmer » et le calendrier s'arrête au 26 septembre.
+
+Saisie : `content/tarifs.json` → `saison` (`fermeture`, puis `fermeture_confirmee` à `true`).
+
+## 1. Tarifs par logement
+
+Les prix sont masqués pour l'instant (`SHOW_PRICES = false` dans `build/build.mjs`). Pour les réafficher, renseigner les tarifs puis passer cette valeur à `true`.
 Un prix « à partir de » par nuit suffit (basse saison), et si possible le prix en haute saison.
 
 | Logement | À partir de (€ / nuit) | Haute saison (€ / nuit) |
 |---|---|---|
-| Chambre 1 – Double Standard | | |
-| Chambre 2 – Double Standard | | |
-| Chambre 3 – Double Supérieure / Triple | | |
-| Chambre 4 – Double Supérieure | | |
-| Studio | | |
-| Suite Junior | | |
-| Suite de L'Oumède | | |
+| Chambre 1, Chambre Confort | | |
+| Chambre 2, Chambre Standard | | |
+| Chambre 3, Chambre Double Supérieure / Triple | | |
+| Chambre 4, Chambre Double Supérieure | | |
+| Chambre 5, Suite Familiale | | |
+| Chambre 6, Studio | | |
+| Chambre 7, Suite Junior | | |
 
 Saisie : `content/tarifs.json` → `chambres.<logement>.a_partir_de`.
 

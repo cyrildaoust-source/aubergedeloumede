@@ -1,35 +1,20 @@
-/* Auberge de l'Oumède – petits comportements, sans dépendance */
+/* Comportements du site, sans dépendance */
 (function () {
   "use strict";
-  var EN = document.documentElement.lang === "en", LOC = EN ? "en-GB" : LOC;
+  var EN = document.documentElement.lang === "en", LOC = EN ? "en-GB" : "fr-FR";
   var t = function (fr, en) { return EN ? en : fr; };
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  /* ---- Header ombre au scroll ---- */
-  var header = $(".header");
-  if (header) {
-    var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 8); };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
+  /* Fenêtres : menu et photos */
+  $$("[data-dialog]").forEach(function (b) {
+    b.addEventListener("click", function () { document.getElementById(b.dataset.dialog).showModal(); });
+  });
+  $$("dialog").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close], a")) d.close(); });
+  });
 
-  /* ---- Menu mobile ---- */
-  var drawer = $("#drawer");
-  var burger = $(".burger");
-  function setDrawer(open) {
-    if (!drawer) return;
-    drawer.classList.toggle("is-open", open);
-    burger.setAttribute("aria-expanded", String(open));
-    document.body.style.overflow = open ? "hidden" : "";
-    if (open) { var f = $("a, button", drawer.querySelector(".drawer__panel")); f && f.focus(); }
-    else burger.focus();
-  }
-  if (burger) burger.addEventListener("click", function () { setDrawer(true); });
-  $$("[data-close-drawer]").forEach(function (el) { el.addEventListener("click", function () { setDrawer(false); }); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) setDrawer(false); });
-
-  /* ---- Calendrier : arrivée et départ dans une seule fenêtre ---- */
+  /* Calendrier : arrivée et départ dans une seule fenêtre */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function parse(v) { var p = v.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
   function isoOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -73,12 +58,6 @@
         '<button type="button" class="dpk__sum" data-k="a"><small>' + t("Arrivée", "Check-in") + '</small><b data-sum="a"></b></button>' +
         '<span class="dpk__to" aria-hidden="true"></span>' +
         '<button type="button" class="dpk__sum" data-k="d"><small>' + t("Départ", "Check-out") + '</small><b data-sum="d"></b></button>' +
-        '<div class="dpk__presets" role="group" aria-label="' + t("Durée du séjour", "Length of stay") + '">' +
-          '<button type="button" data-n="2">' + t("Week-end", "Weekend") + '</button>' +
-          '<button type="button" data-n="4">' + t("4 nuits", "4 nights") + '</button>' +
-          '<button type="button" data-n="7">' + t("1 semaine", "1 week") + '</button>' +
-          '<button type="button" data-n="14">' + t("2 semaines", "2 weeks") + '</button>' +
-        '</div>' +
         '<button type="button" class="dpk__close" aria-label="' + t("Fermer le calendrier", "Close calendar") + '"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
       '<div class="dpk__body">' +
@@ -87,10 +66,11 @@
           '<button type="button" class="dpk__nav dpk__nav--next" data-step="1" aria-label="' + t("Mois suivant", "Next month") + '"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>' +
           '<div class="dpk__months"></div>' +
         '</div>' +
+        '<p class="dpk__key"><i aria-hidden="true"></i>' + t("Auberge fermée", "Closed") + '</p>' +
       '</div>' +
       '<div class="dpk__foot"><p class="dpk__info" aria-live="polite"></p>' +
         '<button type="button" class="dpk__clear">' + t("Effacer", "Clear") + '</button>' +
-        '<button type="button" class="btn btn--sm dpk__ok">' + t("Valider", "Done") + '</button></div>';
+        '<button type="button" class="btn dpk__ok">' + t("Valider", "Done") + '</button></div>';
     document.body.appendChild(dp);
     var bg = document.createElement("div"); bg.className = "dpk__bg"; bg.hidden = true; document.body.appendChild(bg);
     dp._bg = bg;
@@ -100,7 +80,6 @@
       var t = e.target.closest("button"); if (!t) return;
       if (t.classList.contains("dpk__d")) return pick(t.getAttribute("data-v"));
       if (t.hasAttribute("data-step")) { shift(+t.getAttribute("data-step")); return; }
-      if (t.hasAttribute("data-n")) return preset(+t.getAttribute("data-n"));
       if (t.hasAttribute("data-k")) { st.k = t.getAttribute("data-k") === "d" && st.a ? "d" : "a"; paint(); return; }
       if (t.classList.contains("dpk__clear")) { st.a = st.d = ""; st.k = "a"; commit(); paint(); return; }
       if (t.classList.contains("dpk__ok") || t.classList.contains("dpk__close")) dpClose(true);
@@ -148,9 +127,9 @@
       html += "</tr></tbody></table></div>";
     }
     $(".dpk__months", dp).innerHTML = html;
-    var first = new Date(st.view.getFullYear(), st.view.getMonth(), 1, 12);
-    var min = parse(TODAY); min.setDate(1);
-    $(".dpk__nav--prev", dp).disabled = first <= min;
+    var lim = bounds();
+    $(".dpk__nav--prev", dp).disabled = st.view <= lim.min;
+    $(".dpk__nav--next", dp).disabled = st.view >= lim.max;
     paint();
   }
 
@@ -180,13 +159,13 @@
     $('[data-sum="a"]', dp).textContent = st.a ? fmtShort(st.a) : t("Choisir", "Select");
     $('[data-sum="d"]', dp).textContent = st.d ? fmtShort(st.d) : t("Choisir", "Select");
     $$(".dpk__sum", dp).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === st.k); });
-    var info = $(".dpk__info", dp), sea = season(st.scope);
-    if (st.a && st.d) { var n = nights(st.a, st.d); info.innerHTML = "<b>" + nn(n) + "</b> · " + range(st.a, st.d); }
-    else if (st.a) info.textContent = t("Choisissez maintenant votre date de départ.", "Now choose your check-out date.");
-    else info.textContent = t("Choisissez votre date d'arrivée. Ouvert du ", "Choose your check-in date. Open from ") + label(sea.open) + t(" au ", " to ") + label(sea.close) + ".";
+    $$("[data-dp-open]", st.scope).forEach(function (b) { b.classList.toggle("is-active", !dp.hidden && b.getAttribute("data-dp-open") === st.k); });
+    var info = $(".dpk__info", dp);
+    if (st.a && st.d) { var n = nights(st.a, st.d); info.textContent = nn(n) + ", " + range(st.a, st.d); }
+    else if (st.a) info.textContent = t("Choisissez votre date de départ.", "Choose your check-out date.");
+    else info.textContent = t("Choisissez votre date d'arrivée.", "Choose your check-in date.");
     $(".dpk__ok", dp).disabled = !(st.a && st.d);
   }
-  function label(md) { var p = md.split("-"); return (+p[1] === 1 && !EN ? "1er" : +p[1]) + " " + MONTHS[+p[0] - 1]; }
 
   function pick(v) {
     var s = season(st.scope);
@@ -197,15 +176,14 @@
     commit(); paint();
     var nb = dp.querySelector('.dpk__d[data-v="' + v + '"]'); if (nb) nb.focus();
   }
-  function preset(n) {
-    var s = season(st.scope);
-    var a = st.a && canArrive(st.a, s) ? st.a : firstOpen(s);
-    var d = addDays(a, n); if (d > maxDepart(a, s)) d = maxDepart(a, s);
-    st.a = a; st.d = d; st.k = "d";
-    var va = parse(a); if (va < st.view || va >= new Date(st.view.getFullYear(), st.view.getMonth() + months(), 1)) st.view = new Date(va.getFullYear(), va.getMonth(), 1, 12);
-    commit(); render();
+  function shift(n) { st.view = clampView(new Date(st.view.getFullYear(), st.view.getMonth() + n, 1, 12)); render(); }
+  // Le calendrier reste dans la saison : inutile de feuilleter des mois entièrement fermés.
+  function bounds() {
+    var s = season(st.scope), f = parse(firstOpen(s)), n = months(), y = f.getFullYear();
+    var min = new Date(y, f.getMonth(), 1, 12), max = new Date(y, +s.close.slice(0, 2) - n, 1, 12);
+    return { min: min, max: max < min ? min : max };
   }
-  function shift(n) { st.view = new Date(st.view.getFullYear(), st.view.getMonth() + n, 1, 12); render(); }
+  function clampView(d) { var b = bounds(); return d < b.min ? b.min : d > b.max ? b.max : d; }
 
   function commit() {
     var sc = st.scope, A = $("[name=arrivee]", sc), D = $("[name=depart]", sc);
@@ -217,16 +195,17 @@
     var sheet = window.innerWidth < 700;
     dp.classList.toggle("is-sheet", sheet); dp._bg.hidden = !sheet;
     document.body.classList.toggle("dpk-lock", sheet);
-    if (sheet) { dp.style.left = dp.style.top = dp.style.width = ""; return; }
-    var anchor = st.trigger.closest(".bookbar, .fields, .form") || st.trigger.parentNode;
-    var r = anchor.getBoundingClientRect(), vw = document.documentElement.clientWidth;
-    var w = Math.min(Math.max(r.width, 700), vw - 32);
-    dp.style.width = w + "px";
-    var left = anchor.classList.contains("fields") ? r.right - w : r.left;
-    if (anchor.classList.contains("form")) r = st.trigger.getBoundingClientRect();
-    left = Math.max(16, Math.min(left, vw - w - 16));
-    dp.style.left = left + window.scrollX + "px";
-    dp.style.top = r.bottom + window.scrollY + 10 + "px";
+    dp.style.left = dp.style.top = "";
+    // Ordinateur : le calendrier prolonge la barre de recherche, ou les champs de dates, sans espace.
+    var bar = st.trigger.closest(".search");
+    dp.classList.toggle("is-field", !sheet && !bar);
+    if (bar) bar.classList.toggle("is-open", !sheet);
+    if (sheet) return;
+    var box = bar || st.trigger.closest(".request__dates") || st.trigger;
+    var r = box.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = dp.offsetWidth;
+    var left = box.classList.contains("request__dates") ? r.right - w : r.left;
+    dp.style.left = Math.max(16, Math.min(left, vw - w - 16)) + window.scrollX + "px";
+    dp.style.top = r.bottom + window.scrollY - (bar ? 1 : 0) + "px";
   }
 
   function dpOpen(scope, k, trigger) {
@@ -236,7 +215,7 @@
     st.a = $("[name=arrivee]", scope).value; st.d = $("[name=depart]", scope).value;
     st.k = k === "d" && st.a ? "d" : "a"; st.hover = "";
     var base = parse(st.a || firstOpen(s));
-    st.view = new Date(base.getFullYear(), base.getMonth(), 1, 12);
+    st.view = clampView(new Date(base.getFullYear(), base.getMonth(), 1, 12));
     dp.hidden = false;
     $$("[data-dp-open]", scope).forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
     render(); place();
@@ -247,7 +226,8 @@
   function dpClose(refocus) {
     if (!dp || dp.hidden) return;
     dp.hidden = true; dp._bg.hidden = true; document.body.classList.remove("dpk-lock");
-    $$("[data-dp-open]", st.scope).forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+    $$("[data-dp-open]", st.scope).forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.classList.remove("is-active"); });
+    if (st.scope.classList.contains("search")) st.scope.classList.remove("is-open");
     if (refocus && st.trigger) st.trigger.focus();
   }
 
@@ -255,12 +235,12 @@
     var A = $("[name=arrivee]", scope), D = $("[name=depart]", scope), out = $("[data-nights]", scope);
     function show() {
       var va = $('[data-dp-val="a"]', scope), vd = $('[data-dp-val="d"]', scope);
-      if (va) { va.textContent = A.value ? fmtShort(A.value) : t("Ajouter une date", "Add a date"); va.classList.toggle("is-set", !!A.value); }
-      if (vd) { vd.textContent = D.value ? fmtShort(D.value) : t("Ajouter une date", "Add a date"); vd.classList.toggle("is-set", !!D.value); }
+      if (va) { va.textContent = A.value ? fmtShort(A.value) : t("Choisir une date", "Choose a date"); va.classList.toggle("is-set", !!A.value); }
+      if (vd) { vd.textContent = D.value ? fmtShort(D.value) : t("Choisir une date", "Choose a date"); vd.classList.toggle("is-set", !!D.value); }
       if (A.value) { var w = $('[data-dp-open="a"]', scope); w && w.parentNode.removeAttribute("aria-invalid"); }
       if (D.value) { var w2 = $('[data-dp-open="d"]', scope); w2 && w2.parentNode.removeAttribute("aria-invalid"); }
       if (out) {
-        if (A.value && D.value && D.value > A.value) { var n = nights(A.value, D.value); out.textContent = nn(n) + " · " + range(A.value, D.value); }
+        if (A.value && D.value && D.value > A.value) { var n = nights(A.value, D.value); out.textContent = nn(n) + ", " + range(A.value, D.value); }
         else out.textContent = out.getAttribute("data-empty") || "";
       }
     }
@@ -275,9 +255,22 @@
     show();
   });
 
-  /* ---- Petit-déjeuner en option : total selon nuits et voyageurs ---- */
+  /* Voyageurs et logement : on ne propose que ce qui convient. Un seul logement possible, il est choisi d'office. */
+  $$("[data-room-hint]").forEach(function (hint) {
+    var f = hint.closest("form"), P = f.elements.personnes, R = f.elements.chambre, auto = false;
+    function fit() {
+      var n = +P.value, ok = $$("option[data-max]", R).filter(function (o) { o.disabled = +o.getAttribute("data-max") < n; return !o.disabled; });
+      if (R.selectedOptions[0].disabled || (auto && ok.length > 1)) { R.value = ""; auto = false; }
+      if (ok.length === 1) { auto = auto || R.value !== ok[0].value; R.value = ok[0].value; }
+      hint.hidden = ok.length !== 1;
+      if (ok.length === 1) hint.textContent = t("La ", "The ") + ok[0].text.replace(/ \(.*$/, "") + t(" est notre seul logement pour ", " is our only room for ") + n + t(" personnes.", " guests.");
+    }
+    P.addEventListener("change", fit); R.addEventListener("change", fit); fit();
+  });
+
+  /* Petit-déjeuner en option : total selon nuits et voyageurs */
   $$("[data-bf]").forEach(function (cb) {
-    var sc = cb.closest("form"), out = $("[data-bf-total]", cb.closest(".upsell")), price = +cb.getAttribute("data-bf");
+    var sc = cb.closest("form"), out = $("[data-bf-total]", cb.closest(".check")), price = +cb.getAttribute("data-bf");
     function upd() {
       var A = sc.elements.arrivee, D = sc.elements.depart, P = sc.elements.personnes;
       var p = P ? +P.value || 2 : 2;
@@ -292,89 +285,27 @@
     sc.addEventListener("change", upd); upd();
   });
 
-  /* ---- Filtres des chambres ---- */
-  var roomList = $("[data-rooms]");
-  if (roomList) {
-    var cat = "all", guests = 0;
-    var count = $("[data-rooms-count]");
-    var empty = $("[data-rooms-empty]");
-    function apply() {
-      var n = 0;
-      $$(".room", roomList).forEach(function (r) {
-        var ok = (cat === "all" || r.dataset.cat === cat || (" " + r.dataset.tags + " ").indexOf(" " + cat + " ") > -1) && (+r.dataset.max >= guests);
-        r.hidden = !ok; if (ok) n++;
-      });
-      if (count) count.textContent = n + (EN ? (n > 1 ? " rooms" : " room") : (n > 1 ? " logements" : " logement"));
-      if (empty) empty.hidden = n !== 0;
-    }
-    $$("[data-filter-cat], [data-filter-tag]").forEach(function (b, i, all) {
-      b.addEventListener("click", function () {
-        cat = b.dataset.filterCat || b.dataset.filterTag;
-        all.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-        apply();
-        if (roomList.classList.contains("rooms--rail")) roomList.scrollTo({ left: 0, behavior: "smooth" });
-      });
-    });
-    $$("[data-rail]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var card = $(".room:not([hidden])", roomList);
-        var w = card ? card.getBoundingClientRect().width + 24 : 300;
-        roomList.scrollBy({ left: +b.dataset.rail * w, behavior: "smooth" });
-      });
-    });
-    var g = $("[data-filter-guests]");
-    if (g) g.addEventListener("change", function () { guests = +g.value; apply(); });
-    var p = new URLSearchParams(location.search);
-    if (p.get("personnes") && g) { g.value = p.get("personnes"); guests = +g.value || 0; }
-    apply();
-  }
-
-  /* ---- Galerie / visionneuse ---- */
-  var lb = $("#lightbox");
+  /* Photos d'un logement */
+  var lb = $("#photos");
   if (lb) {
-    var open = function (i) {
-      if (typeof lb.showModal === "function") lb.showModal(); else lb.setAttribute("open", "");
-      document.body.style.overflow = "hidden";
-      var tr = $(".lightbox__track", lb);
-      setTimeout(function () { tr.scrollTo({ left: tr.clientWidth * (i || 0), behavior: "instant" }); tr.focus(); }, 20);
-    };
-    var close = function () { lb.close ? lb.close() : lb.removeAttribute("open"); document.body.style.overflow = ""; };
-    $$("[data-open-gallery]").forEach(function (b) { b.addEventListener("click", function () { open(+b.dataset.openGallery || 0); }); });
-    $$("[data-close-gallery]").forEach(function (b) { b.addEventListener("click", close); });
-    lb.addEventListener("close", function () { document.body.style.overflow = ""; });
-    var track = $(".lightbox__track", lb), cnt = $("[data-lb-count]", lb);
+    var track = $(".lightbox__track", lb);
     var go = function (d) { track.scrollBy({ left: d * track.clientWidth, behavior: "smooth" }); };
-    $$("[data-lb]", lb).forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.lb); }); });
-    lb.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } });
-    track.addEventListener("scroll", function () { cnt.textContent = Math.round(track.scrollLeft / track.clientWidth) + 1; }, { passive: true });
-  }
-  /* compteur de la galerie mobile */
-  var gal = $(".gallery"), dots = $(".gallery__dots");
-  if (gal && dots) {
-    var total = $$(".ph", gal).length;
-    gal.addEventListener("scroll", function () {
-      var i = Math.round(gal.scrollLeft / gal.clientWidth) + 1;
-      dots.textContent = i + " / " + total;
-    }, { passive: true });
-  }
-
-  /* ---- Onglets collants : section active ---- */
-  var tabs = $$(".tabs a");
-  if (tabs.length && "IntersectionObserver" in window) {
-    var map = {};
-    tabs.forEach(function (t) { map[t.getAttribute("href").slice(1)] = t; });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          tabs.forEach(function (t) { t.classList.remove("is-active"); });
-          var t = map[e.target.id]; if (t) t.classList.add("is-active");
-        }
+    $$("[data-open-gallery]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        lb.showModal();
+        track.scrollTo({ left: track.clientWidth * b.dataset.openGallery, behavior: "instant" });
+        track.focus();
       });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); s && io.observe(s); });
+    });
+    $$("[data-lb]", lb).forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.lb); }); });
+    lb.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    track.addEventListener("scroll", function () { $("[data-lb-count]", lb).textContent = Math.round(track.scrollLeft / track.clientWidth) + 1; }, { passive: true });
   }
 
-  /* ---- Formulaire de demande de réservation ---- */
+  /* Formulaire de demande de réservation */
   var form = $("#resa");
   if (form) {
     var p2 = new URLSearchParams(location.search);
@@ -389,11 +320,11 @@
       if (a && d && d > a) {
         var n = nights(a, d);
         var ch = form.elements.chambre;
-        var label = ch && ch.value ? ch.options[ch.selectedIndex].text.replace(/ \(\d (pers\.|guests?)\)$/, "") : t("Logement à conseiller", "Room to be recommended");
-        summary.innerHTML = "<strong>" + nn(n) + "</strong> · " + range(a, d) +
-          " · " + form.elements.personnes.value + t(" pers. · ", (+form.elements.personnes.value > 1 ? " guests · " : " guest · ")) + label + (form.elements.petitdej.checked ? t(" · petit-déjeuner inclus", " · breakfast included") : "");
-        summary.classList.add("is-on");
-      } else summary.classList.remove("is-on");
+        var label = ch && ch.value ? ch.options[ch.selectedIndex].text.replace(/ \(\d (pers\.|guests?)\)$/, "") : t("logement à conseiller", "room to be recommended");
+        var people = +form.elements.personnes.value;
+        summary.textContent = nn(n) + ", " + range(a, d) + ", " + people + (EN ? (people > 1 ? " guests, " : " guest, ") : (people > 1 ? " personnes, " : " personne, ")) + label + (form.elements.petitdej.checked ? t(", avec petit-déjeuner", ", with breakfast") : "") + ".";
+        summary.hidden = false;
+      } else summary.hidden = true;
     }
     form.addEventListener("change", upd);
     upd();
@@ -438,24 +369,24 @@
         E.message.value ? E.message.value + "\n" : "",
         E.nom.value, E.email.value, E.tel.value
       ].join("\n");
-      var subject = t("Demande de réservation – ", "Booking request (EN) – ") + fmt(E.arrivee.value) + " – " + E.nom.value;
+      var subject = t("Demande de séjour, ", "Booking request (EN), ") + fmt(E.arrivee.value) + ", " + E.nom.value;
       var ok = $(".form__ok"), btn = $("button[type=submit]", form);
       function viaMail() {
         window.location.href = "mailto:" + form.dataset.to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        ok.classList.add("is-on");
+        ok.hidden = false;
       }
       if (form.dataset.endpoint && window.fetch) {
         btn.disabled = true; btn.textContent = t("Envoi en cours…", "Sending…");
         fetch(form.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({ _subject: subject, email: E.email.value, message: body }) })
-          .then(function (r) { if (!r.ok) throw r; form.hidden = true; ok.innerHTML = t("<b>Merci, votre demande est bien envoyée.</b> Nous revenons vers vous personnellement par e-mail.", "<b>Thank you, your request has been sent.</b> We will get back to you personally by email."); ok.classList.add("is-on"); ok.focus(); })
-          .catch(function () { btn.disabled = false; btn.textContent = t("Envoyer ma demande", "Send my request"); viaMail(); });
+          .then(function (r) { if (!r.ok) throw r; form.hidden = true; ok.innerHTML = t("<p>Votre demande est envoyée. Nous vous répondons par e-mail.</p>", "<p>Your request has been sent. We will reply by email.</p>"); ok.hidden = false; ok.focus(); })
+          .catch(function () { btn.disabled = false; btn.textContent = t("Demander un séjour", "Request a stay"); viaMail(); });
       } else viaMail();
     });
     $$("input, select, textarea", form).forEach(function (f) { f.addEventListener("input", function () { if (f.getAttribute("aria-invalid") === "true" && f.checkValidity()) f.setAttribute("aria-invalid", "false"); }); });
   }
 
-  /* ---- Barres de recherche : envoi vers le formulaire ---- */
+  /* Barres de recherche : envoi vers le formulaire */
   $$("form[data-search]").forEach(function (f) {
     f.addEventListener("submit", function (e) {
       var a = f.elements.arrivee, d = f.elements.depart;
@@ -464,17 +395,23 @@
   });
 })();
 
-/* Barre mobile : masquée tant que le formulaire principal est visible */
+/* Barre mobile : masquée tant que la recherche de l'accueil est visible */
 (function () {
-  var bar = document.querySelector(".mbar"), form = document.querySelector(".hero .bookbar");
-  if (!bar || !form || !("IntersectionObserver" in window)) return;
-  new IntersectionObserver(function (e) { document.body.classList.toggle("mbar-off", e[0].isIntersecting || e[0].boundingClientRect.top > 0); }).observe(form);
+  var hero = document.querySelector("[data-hero] .hero__in");
+  if (!hero) return;
+  new IntersectionObserver(function (e) { document.body.classList.toggle("mbar-off", e[0].isIntersecting || e[0].boundingClientRect.top > 0); }).observe(hero);
 })();
 
-/* Carte Google Maps chargée seulement à la demande (performance + RGPD) */
+/* Google Maps ne se charge qu'à la demande : pas de cookie tiers sans accord du visiteur */
 document.querySelectorAll("[data-load-map]").forEach(function (b) {
   b.addEventListener("click", function () {
-    var m = b.closest(".map"), f = m.querySelector("iframe");
-    f.src = f.dataset.src; f.hidden = false; m.querySelector(".map__fallback").hidden = true; f.focus();
+    var map = b.closest("[data-map]"), frame = map.querySelector("iframe");
+    frame.src = frame.dataset.src; frame.hidden = false; map.classList.add("is-loaded"); frame.focus();
   });
 });
+
+/* En-tête : transparent sur le mur, plein dès qu'on descend */
+(function () {
+  var h = document.querySelector(".header"), set = function () { h.classList.toggle("is-set", window.scrollY > 40); };
+  addEventListener("scroll", set, { passive: true }); set();
+})();
